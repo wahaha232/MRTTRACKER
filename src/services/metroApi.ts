@@ -14,7 +14,7 @@
 //   - 本檔不得持有、讀取或發送任何 API 金鑰。
 //
 // 資料模型注意：TDX 提供的是「捷運車站電子看板」（LiveBoard，某站還有哪些
-// 車次、預估幾秒後到站），不是列車即時 GPS 位置，因此 Live Mode 沒有地圖上
+// 車次、預估幾分鐘後到站），不是列車即時 GPS 位置，因此 Live Mode 沒有地圖上
 // 移動的列車圖示，只有點擊車站後顯示的到站看板（真實資料能提供的呈現方式）。
 // ---------------------------------------------------------------------------
 import type { ApiArrivalRaw } from '../types';
@@ -72,8 +72,12 @@ export async function fetchLiveArrivals(signal?: AbortSignal): Promise<ApiArriva
   }
 }
 
-/** 把 TDX LiveBoard JSON 轉成內部 raw 型別 */
-function normalizeLiveBoard(json: unknown): ApiArrivalRaw[] {
+/**
+ * 把 TDX LiveBoard JSON 轉成內部 raw 型別。
+ * TDX 捷運的 EstimateTime 單位是「分」（公車才是秒），且從 SrcUpdateTime 起算；
+ * 資料送達時常已過 1～2 分鐘，要扣掉才是現在的剩餘秒數。
+ */
+export function normalizeLiveBoard(json: unknown, now = Date.now()): ApiArrivalRaw[] {
   const list = Array.isArray(json)
     ? json
     : Array.isArray((json as { LiveBoards?: unknown }).LiveBoards)
@@ -88,13 +92,15 @@ function normalizeLiveBoard(json: unknown): ApiArrivalRaw[] {
       const headSignObj = rec.TripHeadSign as { Zh_tw?: string; En?: string } | undefined;
       const estimate = Number(rec.EstimateTime ?? NaN);
       if (!lineId || !stationId || !Number.isFinite(estimate)) return null;
+      const updateTime = String(rec.SrcUpdateTime ?? rec.UpdateTime ?? '');
+      const elapsed = Math.max(0, (now - Date.parse(updateTime)) / 1000) || 0;
       return {
         lineId,
         stationId,
         destinationName: destination?.Zh_tw ?? destination?.En ?? '',
         headSign: headSignObj?.Zh_tw ?? headSignObj?.En ?? '',
-        estimateSeconds: estimate,
-        updateTime: String(rec.SrcUpdateTime ?? rec.UpdateTime ?? ''),
+        estimateSeconds: Math.max(0, estimate * 60 - elapsed),
+        updateTime,
       };
     })
     .filter((a): a is ApiArrivalRaw => a !== null);

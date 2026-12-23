@@ -96,7 +96,7 @@ export interface StationArrival {
 /**
  * TDX「捷運車站電子看板」raw 資料（Rail/Metro/LiveBoard/TRTC）。
  * 官方捷運系統不對外公開列車即時 GPS 位置，只提供「車站到站看板」
- * （某站還有哪些車次、預估幾秒後到站），因此 Live Mode 呈現的是到站看板，
+ * （某站還有哪些車次、預估幾分鐘後到站），因此 Live Mode 呈現的是到站看板，
  * 不是地圖上移動的列車圖示。
  */
 export interface ApiArrivalRaw {
