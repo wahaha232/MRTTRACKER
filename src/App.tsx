@@ -110,7 +110,6 @@ function MobileRouteList({ onDone }: { onDone: () => void }) {
 function MobileTrainList() {
   const { language, trains, selectTrain } = useMetroStore();
   const t = dictionaries[language];
-  const list = trains.slice(0, 20);
   const nm = (s?: { nameZh: string; nameEn: string }) =>
     s ? (language === 'zh' ? s.nameZh : s.nameEn) : '--';
   return (
@@ -118,7 +117,7 @@ function MobileTrainList() {
       <div className="mq-sheet-list__hint">
         {trains.length} {t.trains} · {t.selectTrainHint}
       </div>
-      {list.map((tr) => {
+      {trains.map((tr) => {
         const route = getRoute(tr.routeId);
         return (
           <button
@@ -154,6 +153,7 @@ function MobileTrainDetail() {
   const route = getRoute(train.routeId);
   const cur = getStation(train.currentStationId);
   const next = getStation(train.nextStationId);
+  const dest = getStation(train.destinationStationId ?? train.nextStationId);
   const nm = (s?: { nameZh: string; nameEn: string }) =>
     s ? (language === 'zh' ? s.nameZh : s.nameEn) : '--';
   return (
@@ -178,7 +178,7 @@ function MobileTrainDetail() {
       </div>
       <div className="mq-train-detail__row">
         <span className="mq-train-detail__key">{t.direction}</span>
-        <span className="mq-train-detail__value">{`${t.to} ${nm(next)}`}</span>
+        <span className="mq-train-detail__value">{`${t.to} ${nm(dest)}`}</span>
       </div>
       <div className="mq-train-detail__row">
         <span className="mq-train-detail__key">{t.current}</span>

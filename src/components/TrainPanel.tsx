@@ -35,9 +35,11 @@ function trainDetail(train: Train, language: Language) {
   const route = getRoute(train.routeId);
   const current = getStation(train.currentStationId);
   const next = getStation(train.nextStationId);
+  const dest = getStation(train.destinationStationId ?? train.nextStationId);
   return {
     routeName: route ? (language === 'zh' ? route.nameZh : route.nameEn) : train.routeId,
     currentName: current ? (language === 'zh' ? current.nameZh : current.nameEn) : '--',
+    destName: dest ? (language === 'zh' ? dest.nameZh : dest.nameEn) : '--',
     nextName: next ? (language === 'zh' ? next.nameZh : next.nameEn) : '--',
   };
 }
@@ -46,7 +48,6 @@ export function TrainPanel() {
   const { language, trains, selectedTrainId, selectTrain } = useMetroStore();
   const t = dictionaries[language];
   const train = trains.find((tr) => tr.id === selectedTrainId) ?? null;
-  const list = trains.slice(0, 8);
 
   return (
     <div className="mq-panel-col mq-panel-col--right">
@@ -71,7 +72,7 @@ export function TrainPanel() {
               return (
                 <>
                   <Row label={t.route} value={d.routeName} valueClass="mq-train-detail__value--en" />
-                  <Row label={t.direction} value={`${t.to} ${d.nextName}`} accent />
+                  <Row label={t.direction} value={`${t.to} ${d.destName}`} accent />
                   <Row label={t.current} value={d.currentName} />
                   <Row label={t.nextStation} value={d.nextName} accent />
                   <Row
@@ -124,7 +125,7 @@ export function TrainPanel() {
             <div className="mq-panel-col__title" style={{ padding: '6px 8px' }}>
               {t.trains}
             </div>
-            {list.map((tr) => (
+            {trains.map((tr) => (
               <button
                 type="button"
                 key={tr.id}
@@ -141,7 +142,7 @@ export function TrainPanel() {
                     {t.train} {tr.id}
                   </span>
                   <span className="mq-route-item__name--en">
-                    {trainDetail(tr, language).routeName}
+                    {trainDetail(tr, language).routeName} · {t.to} {trainDetail(tr, language).destName}
                   </span>
                   <span className="mq-route-item__meta">
                     <span className="mq-status-badge mq-status-badge--normal">

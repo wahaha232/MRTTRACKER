@@ -45,41 +45,55 @@ describe('adaptApiArrivals（TDX LiveBoard raw → 內部 StationArrival）', ()
 });
 
 describe('adaptApiArrivalsToTrains（用到站看板反推近似列車位置）', () => {
-  it('依「進站站→上一站」反推 current/next 與方向', () => {
-    const [train] = adaptApiArrivalsToTrains([
-      raw({ stationId: 'R14', destinationName: '象山', estimateSeconds: 40 }),
+  /** 往象山：依站碼給各站下一班剩餘秒數 */
+  const board = (etas: Record<string, number>, over: Partial<ApiArrivalRaw> = {}) =>
+    Object.entries(etas).map(([stationId, estimateSeconds]) => raw({ stationId, estimateSeconds, ...over }));
+
+  it('下一班比前一站更早到，表示車在兩站之間', () => {
+    const trains = adaptApiArrivalsToTrains(board({ R16: 200, R15: 40, R14: 130, R13: 10 }));
+    expect(trains.map((t) => [t.currentStationId, t.nextStationId, t.remainingSeconds])).toEqual([
+      ['r-yuanshan', 'r-minquanw', 10],
+      ['r-shilin', 'r-jiantan', 40],
     ]);
-    expect(train).toBeDefined();
-    expect(train!.routeId).toBe('R');
-    expect(train!.nextStationId).toBe('r-yuanshan');
-    expect(train!.currentStationId).toBe('r-jiantan');
-    expect(train!.direction).toBe(1);
-    expect(train!.remainingSeconds).toBe(40);
-    expect(train!.destinationStationId).toBe('r-xiangshan');
+    expect(trains[0]!.direction).toBe(1);
+    expect(trains[0]!.destinationStationId).toBe('r-xiangshan');
   });
 
-  it('進站站是該方向的起點站（無「上一站」）時整筆略過', () => {
-    const trains = adaptApiArrivalsToTrains([
-      raw({ stationId: 'R28', destinationName: '象山' }), // 淡水本身就是往象山方向的起點
-    ]);
-    expect(trains).toHaveLength(0);
+  it('分鐘精度造成相鄰站時間相同時，不會誤判成兩台車', () => {
+    expect(adaptApiArrivalsToTrains(board({ R16: 300, R15: 0, R14: 0 }))).toHaveLength(1);
+    // 但同一班車不可能連續三站都是 2 分鐘後到
+    expect(adaptApiArrivalsToTrains(board({ R16: 120, R15: 120, R14: 120 }))).toHaveLength(1);
   });
 
-  it('同路線同方向多筆資料時，只取「最快進站」的一筆', () => {
-    const trains = adaptApiArrivalsToTrains([
-      raw({ stationId: 'R14', destinationName: '象山', estimateSeconds: 200 }),
-      raw({ stationId: 'R12', destinationName: '象山', estimateSeconds: 30 }),
-    ]);
-    expect(trains).toHaveLength(1);
-    expect(trains[0]!.remainingSeconds).toBe(30);
+  it('起點站或缺少前一站資料時不猜位置', () => {
+    expect(adaptApiArrivalsToTrains(board({ R28: 60, R27: 150 }))).toHaveLength(0);
+    expect(adaptApiArrivalsToTrains(board({ R14: 40 }))).toHaveLength(0);
+  });
+
+  it('已離站的車移到下一個區間，並保留原 id', () => {
+    const before = adaptApiArrivalsToTrains(board({ R16: 200, R15: 20, R14: 110 }));
+    const after = adaptApiArrivalsToTrains(board({ R16: 140, R15: -40, R14: 50 }), before);
+    expect(after).toHaveLength(1);
+    expect(after[0]!.nextStationId).toBe('r-yuanshan');
+    expect(after[0]!.id).toBe(before[0]!.id);
+  });
+
+  it('支線與主線相接處也能推算，匯流站不重複', () => {
+    const o = (etas: Record<string, number>, destinationName: string) =>
+      adaptApiArrivalsToTrains(board(etas, { lineId: 'O', destinationName }));
+    // 中山國小(O10) → 民權西路(O11) → 大橋頭(O12) → 台北橋(O13)，往迴龍
+    expect(o({ O11: 300, O12: 30, O13: 120 }, '迴龍')[0]!.nextStationId).toBe('o-daqiaotou');
+    // 往南勢角：台北橋(O13)與三重國小(O50)在大橋頭匯流
+    const merged = o({ O13: 90, O50: 400, O12: 20 }, '南勢角');
+    expect(merged).toHaveLength(1);
+    expect(merged[0]!.currentStationId).toBe('o-sanchong-guoxiao');
   });
 
   it('同名轉乘站要對應到該路線自己的車站', () => {
-    const [br] = adaptApiArrivalsToTrains([raw({ lineId: 'BR', stationId: 'BR22', destinationName: '南港展覽館' })]);
+    const [br] = adaptApiArrivalsToTrains(
+      board({ BR21: 200, BR22: 30 }, { lineId: 'BR', destinationName: '南港展覽館' }),
+    );
     expect(br!.destinationStationId).toBe('br-nangang-exhibition');
-    const [o] = adaptApiArrivalsToTrains([raw({ lineId: 'O', stationId: 'O13', destinationName: '迴龍' })]);
-    expect(o!.currentStationId).toBe('o-daqiaotou');
-    expect(o!.destinationStationId).toBe('o-huilong');
   });
 
   it('未知路線／站碼／目的地站名的資料會被忽略', () => {

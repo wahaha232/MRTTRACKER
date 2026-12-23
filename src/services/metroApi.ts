@@ -99,7 +99,7 @@ export function normalizeLiveBoard(json: unknown, now = Date.now()): ApiArrivalR
         stationId,
         destinationName: destination?.Zh_tw ?? destination?.En ?? '',
         headSign: headSignObj?.Zh_tw ?? headSignObj?.En ?? '',
-        estimateSeconds: Math.max(0, estimate * 60 - elapsed),
+        estimateSeconds: estimate * 60 - elapsed,
         updateTime,
       };
     })

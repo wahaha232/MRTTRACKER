@@ -98,6 +98,9 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
     }
   }, [language, soundOn, crtOn, viewMode]);
 
+  const trainsRef = useRef<Train[]>(trains);
+  trainsRef.current = trains;
+
   const prevStatus = useRef<Map<string, string>>(new Map());
   const prevNext = useRef<Map<string, string>>(new Map());
 
@@ -120,6 +123,8 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
   const applyTrains = useCallback(
     (next: Train[], now: number) => {
       setTrains(next);
+      // 選取的列車已到終點：取消選取，避免留下空白詳情
+      if (selectedTrainId && !next.some((t) => t.id === selectedTrainId)) setSelectedTrainId(null);
       setLastUpdatedAt(now);
       // 延誤比例歷史取樣（每 ~30 秒一筆，保留最近 60 筆）
       if (now - lastHistoryRef.current >= 30000) {
@@ -158,7 +163,7 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
         const raw = await fetchLiveArrivals();
         if (cancelled) return;
         const adapted = adaptApiArrivals(raw);
-        const approxTrains = adaptApiArrivalsToTrains(raw);
+        const approxTrains = adaptApiArrivalsToTrains(raw, trainsRef.current);
         setLiveError(false);
         setArrivals(adapted);
         applyTrains(approxTrains, Date.now());

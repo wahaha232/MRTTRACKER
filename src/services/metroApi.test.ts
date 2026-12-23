@@ -17,8 +17,8 @@ describe('normalizeLiveBoard（EstimateTime 單位是分，從 SrcUpdateTime 起
     expect(a.estimateSeconds).toBe(180);
   });
 
-  it('已過到站時間時為 0，時鐘較慢時不會多加', () => {
-    expect(normalizeLiveBoard([row()], at('2026-12-23T17:09:00+08:00'))[0].estimateSeconds).toBe(0);
+  it('已過到站時間時為負值，時鐘較慢時不會多加', () => {
+    expect(normalizeLiveBoard([row()], at('2026-12-23T17:09:00+08:00'))[0].estimateSeconds).toBe(-240);
     expect(normalizeLiveBoard([row()], at('2026-12-23T16:50:00+08:00'))[0].estimateSeconds).toBe(300);
   });
 
