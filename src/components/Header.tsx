@@ -14,9 +14,7 @@ export function Header() {
     setLanguage,
     soundOn,
     toggleSound,
-    mode,
-    setMode,
-    liveConfigured,
+    liveError,
     crtOn,
     setCrtOn,
   } = useMetroStore();
@@ -31,11 +29,6 @@ export function Header() {
   const switchLanguage = (l: Language) => {
     unlockAudio();
     setLanguage(l);
-  };
-
-  const switchMode = () => {
-    unlockAudio();
-    setMode(mode === 'demo' ? 'live' : 'demo');
   };
 
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
@@ -64,12 +57,12 @@ export function Header() {
 
       <div className="mq-header__right">
         <div
-          className={`mq-live${mode === 'live' ? '' : ' mq-live--demo'}`}
+          className={`mq-live${liveError ? ' mq-live--offline' : ''}`}
           role="status"
-          aria-label={mode === 'live' ? t.live : t.demoMode}
+          aria-label={liveError ? t.offline : t.live}
         >
           <span className="mq-live__dot" aria-hidden="true" />
-          <span>{mode === 'live' ? t.live : t.demoMode}</span>
+          <span>{liveError ? t.offline : t.live}</span>
         </div>
 
         <div className="mq-clock">
@@ -77,10 +70,6 @@ export function Header() {
           <span className="mq-clock__date">{formatDate(now)}</span>
           <span className="mq-clock__tz">{t.timezoneLabel}</span>
         </div>
-
-        <button type="button" className="pixel-btn" onClick={switchMode} aria-label="Toggle mode">
-          {mode === 'demo' ? t.liveMode : t.demoMode}
-        </button>
 
         <button
           type="button"
@@ -124,12 +113,6 @@ export function Header() {
         >
           ⛶
         </button>
-
-        {!liveConfigured && mode === 'live' ? (
-          <span className="mq-mode-tag" title="VITE_METRO_API_BASE_URL not set">
-            API KEY?
-          </span>
-        ) : null}
       </div>
     </header>
   );

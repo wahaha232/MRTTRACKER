@@ -20,16 +20,14 @@ interface StationPopupProps {
 }
 
 export function StationPopup({ stationId, anchorX, anchorY, container }: StationPopupProps) {
-  const { language, mode, trains, arrivals, closeSelection } = useMetroStore();
+  const { language, arrivals, closeSelection } = useMetroStore();
   const t = dictionaries[language];
   const station = getStation(stationId);
   if (!station) return null;
 
-  const isLive = mode === 'live';
   // 轉乘站每條路線各有一筆、座標相同，要一起查才看得到所有路線的車
   const platforms = STATIONS.filter((s) => s.x === station.x && s.y === station.y);
   const here = (id: string) => platforms.some((s) => s.id === id);
-  const stationTrains = trains.filter((tr) => here(tr.nextStationId));
   const stationArrivals = arrivals.filter((a) => here(a.stationId));
 
   const width = 260;
@@ -69,45 +67,21 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
           })}
         </div>
 
-        {isLive ? (
-          stationArrivals.length === 0 ? (
-            <div className="mq-arrival-row">
-              <span className="mq-arrival-row__dir">{t.direction}</span>
-              <span className="mq-arrival-row__time">{t.none}</span>
-            </div>
-          ) : (
-            stationArrivals.slice(0, 8).map((a, i) => {
-              const r = getRoute(a.routeId);
-              return (
-                <div className="mq-arrival-row" key={`${a.routeId}-${i}`}>
-                  <span className="mq-arrival-row__dir">
-                    {t.to} {language === 'zh' ? a.directionZh : a.directionEn} · {r?.shortName}
-                  </span>
-                  <span className="mq-arrival-row__time">
-                    {a.seconds === null ? t.none : formatSeconds(a.seconds)}
-                  </span>
-                </div>
-              );
-            })
-          )
-        ) : stationTrains.length === 0 ? (
+        {stationArrivals.length === 0 ? (
           <div className="mq-arrival-row">
             <span className="mq-arrival-row__dir">{t.direction}</span>
-            <span className="mq-arrival-row__time">--</span>
+            <span className="mq-arrival-row__time">{t.none}</span>
           </div>
         ) : (
-          stationTrains.slice(0, 8).map((tr) => {
-            const cur = getStation(tr.currentStationId);
-            const r = getRoute(tr.routeId);
+          stationArrivals.slice(0, 8).map((a, i) => {
+            const r = getRoute(a.routeId);
             return (
-              <div className="mq-arrival-row" key={tr.id}>
+              <div className="mq-arrival-row" key={`${a.routeId}-${i}`}>
                 <span className="mq-arrival-row__dir">
-                  {t.to}{' '}
-                  {language === 'zh' ? cur?.nameZh : cur?.nameEn} · {r?.shortName}
+                  {t.to} {language === 'zh' ? a.directionZh : a.directionEn} · {r?.shortName}
                 </span>
                 <span className="mq-arrival-row__time">
-                  {tr.status === 'delay' ? '⚠ ' : ''}
-                  {formatSeconds(tr.remainingSeconds)}
+                  {a.seconds === null ? t.none : formatSeconds(a.seconds)}
                 </span>
               </div>
             );
@@ -116,20 +90,8 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
 
         <div className="mq-arrival-row">
           <span className="mq-arrival-row__dir">{t.position}</span>
-          <span className="mq-arrival-row__time">{isLive ? t.notAvailable : t.estimated}</span>
+          <span className="mq-arrival-row__time">{t.notAvailable}</span>
         </div>
-        {!isLive ? (
-          <div className="mq-arrival-row">
-            <span className="mq-arrival-row__dir">{t.updated}</span>
-            <span className="mq-arrival-row__time">
-              {formatSeconds(
-                stationTrains.length > 0
-                  ? Math.max(0, Math.round((Date.now() - stationTrains[0].updatedAt) / 1000))
-                  : 0,
-              )}
-            </span>
-          </div>
-        ) : null}
         <span style={{ fontFamily: 'var(--mq-font-en)', fontSize: 11, color: 'var(--mq-text-dim)' }}>
           {platforms.map((s) => s.code).join(' · ')}
         </span>

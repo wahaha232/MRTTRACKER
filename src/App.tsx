@@ -284,7 +284,7 @@ function Dashboard() {
       <Header />
       {liveError ? (
         <div className="mq-alert-banner" role="alert">
-          <span aria-hidden="true">⚠</span> {t.connectionLost} · {t.fallbackToDemo}
+          <span aria-hidden="true">⚠</span> {t.connectionLost} · {t.retrying}
         </div>
       ) : null}
       <div className="mq-main">

@@ -58,7 +58,7 @@ export function adaptApiArrivals(raw: ApiArrivalRaw[]): StationArrival[] {
   return arrivals;
 }
 
-/** 路線所有可跑路徑（主線 + 支線），跟 mockMetroApi.ts 的 routePaths 邏輯一致 */
+/** 路線所有可跑路徑（主線 + 支線） */
 function routePaths(routeId: string): string[][] {
   const route = getRoute(routeId);
   if (!route) return [];

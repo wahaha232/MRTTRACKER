@@ -43,7 +43,7 @@ function trainDetail(train: Train, language: Language) {
 }
 
 export function TrainPanel() {
-  const { language, mode, trains, selectedTrainId, selectTrain } = useMetroStore();
+  const { language, trains, selectedTrainId, selectTrain } = useMetroStore();
   const t = dictionaries[language];
   const train = trains.find((tr) => tr.id === selectedTrainId) ?? null;
   const list = trains.slice(0, 8);
@@ -114,7 +114,7 @@ export function TrainPanel() {
             <span className="mq-train-detail__id">--</span>
             <span className="mq-empty-hint__text">{t.noTrainSelected}</span>
             <span className="mq-empty-hint__text">
-              {mode === 'live' ? t.selectStationHint : t.selectTrainHint}
+              {t.selectStationHint}
             </span>
           </div>
         )}

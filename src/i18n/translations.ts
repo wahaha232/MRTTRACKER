@@ -12,8 +12,7 @@ export interface Dictionary {
   trainControlTitle: string;
   worldSelectorTitle: string;
   live: string;
-  demoMode: string;
-  liveMode: string;
+  offline: string;
   lastUpdate: string;
   nextUpdate: string;
   updated: string;
@@ -36,7 +35,6 @@ export interface Dictionary {
   remaining: string;
   status: string;
   position: string;
-  estimated: string;
   speed: string;
   notAvailable: string;
   station: string;
@@ -74,7 +72,7 @@ export interface Dictionary {
   dataAge: string;
   staleData: string;
   connectionLost: string;
-  fallbackToDemo: string;
+  retrying: string;
   estimatedPosition: string;
   updatedAgo: string;
   coords: string;
@@ -103,8 +101,7 @@ const zh: Dictionary = {
   trainControlTitle: '列車控制台',
   worldSelectorTitle: '選擇世界',
   live: 'LIVE',
-  demoMode: 'DEMO MODE',
-  liveMode: 'LIVE MODE',
+  offline: 'OFFLINE',
   lastUpdate: 'LAST UPDATE',
   nextUpdate: 'NEXT UPDATE',
   updated: '更新時間',
@@ -127,7 +124,6 @@ const zh: Dictionary = {
   remaining: '剩餘時間',
   status: '狀態',
   position: '位置',
-  estimated: 'ESTIMATED',
   speed: '速度',
   notAvailable: 'N/A',
   station: '車站',
@@ -165,7 +161,7 @@ const zh: Dictionary = {
   dataAge: 'DATA AGE',
   staleData: 'STALE DATA',
   connectionLost: 'DATA CONNECTION LOST',
-  fallbackToDemo: 'FALLBACK TO DEMO DATA',
+  retrying: 'RETRYING',
   estimatedPosition: 'ESTIMATED POSITION',
   updatedAgo: '更新於',
   coords: '座標',
@@ -194,8 +190,7 @@ const en: Dictionary = {
   trainControlTitle: 'TRAIN CONTROL',
   worldSelectorTitle: 'SELECT WORLD',
   live: 'LIVE',
-  demoMode: 'DEMO MODE',
-  liveMode: 'LIVE MODE',
+  offline: 'OFFLINE',
   lastUpdate: 'LAST UPDATE',
   nextUpdate: 'NEXT UPDATE',
   updated: 'UPDATED',
@@ -218,7 +213,6 @@ const en: Dictionary = {
   remaining: 'REMAINING',
   status: 'STATUS',
   position: 'POSITION',
-  estimated: 'ESTIMATED',
   speed: 'SPEED',
   notAvailable: 'N/A',
   station: 'STATION',
@@ -256,7 +250,7 @@ const en: Dictionary = {
   dataAge: 'DATA AGE',
   staleData: 'STALE DATA',
   connectionLost: 'DATA CONNECTION LOST',
-  fallbackToDemo: 'FALLBACK TO DEMO DATA',
+  retrying: 'RETRYING',
   estimatedPosition: 'ESTIMATED POSITION',
   updatedAgo: 'UPDATED',
   coords: 'COORD',

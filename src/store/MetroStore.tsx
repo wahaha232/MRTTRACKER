@@ -13,20 +13,18 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Language, Mode, StationArrival, SystemStatus, Train, ViewMode } from '../types';
-import { generateMockTrains, tickDemoTrains } from '../services/mockMetroApi';
+import type { Language, StationArrival, SystemStatus, Train, ViewMode } from '../types';
 import { fetchLiveArrivals, isLiveConfigured, getLiveConfig } from '../services/metroApi';
 import { adaptApiArrivals, adaptApiArrivalsToTrains } from '../services/dataAdapter';
 import { playAlert, playArrival } from '../utils/sound';
 
 interface MetroStoreValue {
-  mode: Mode;
   viewMode: ViewMode;
   setViewMode: (v: ViewMode) => void;
   language: Language;
   soundOn: boolean;
   trains: Train[];
-  /** Live Mode 的車站到站看板資料（TDX 只提供看板，不提供列車即時位置） */
+  /** 車站到站看板資料（TDX 只提供看板，不提供列車即時位置） */
   arrivals: StationArrival[];
   systemStatus: SystemStatus;
   lastUpdatedAt: number | null;
@@ -35,10 +33,8 @@ interface MetroStoreValue {
   selectedTrainId: string | null;
   selectedStationId: string | null;
   liveError: boolean;
-  liveConfigured: boolean;
   trainCount: number;
   delayCount: number;
-  setMode: (m: Mode) => void;
   toggleSound: () => void;
   setLanguage: (l: Language) => void;
   crtOn: boolean;
@@ -53,11 +49,10 @@ interface MetroStoreValue {
 
 const MetroStoreContext = createContext<MetroStoreValue | null>(null);
 
-/** 使用者偏好（語系 / 模式 / 音效 / CRT）持久化到 localStorage */
+/** 使用者偏好（語系 / 音效 / CRT / 檢視）持久化到 localStorage */
 const SETTINGS_KEY = 'mq-settings-v1';
 interface PersistedSettings {
   language?: Language;
-  mode?: Mode;
   soundOn?: boolean;
   crtOn?: boolean;
   viewMode?: ViewMode;
@@ -76,14 +71,13 @@ function loadSettings(): PersistedSettings {
 
 export function MetroStoreProvider({ children }: { children: ReactNode }) {
   const saved = loadSettings();
-  const [mode, setModeState] = useState<Mode>(saved.mode === 'live' ? 'live' : 'demo');
   const [viewMode, setViewMode] = useState<ViewMode>(saved.viewMode === 'strip' ? 'strip' : 'map');
   const [language, setLanguageState] = useState<Language>(saved.language === 'en' ? 'en' : 'zh');
   const [soundOn, setSoundOn] = useState(saved.soundOn === true);
   const [crtOn, setCrtOn] = useState(saved.crtOn !== false);
-  const [trains, setTrains] = useState<Train[]>(() => generateMockTrains());
+  const [trains, setTrains] = useState<Train[]>([]);
   const [arrivals, setArrivals] = useState<StationArrival[]>([]);
-  const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(Date.now());
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
   const [nextUpdateIn, setNextUpdateIn] = useState<number>(1);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
@@ -97,20 +91,16 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(
         SETTINGS_KEY,
-        JSON.stringify({ language, mode, soundOn, crtOn, viewMode } satisfies PersistedSettings),
+        JSON.stringify({ language, soundOn, crtOn, viewMode } satisfies PersistedSettings),
       );
     } catch {
       /* 忽略（私密模式等） */
     }
-  }, [language, mode, soundOn, crtOn, viewMode]);
-
-  const trainsRef = useRef<Train[]>(trains);
-  trainsRef.current = trains;
+  }, [language, soundOn, crtOn, viewMode]);
 
   const prevStatus = useRef<Map<string, string>>(new Map());
   const prevNext = useRef<Map<string, string>>(new Map());
 
-  const liveConfigured = useMemo(() => isLiveConfigured(), []);
   const updateInterval = getLiveConfig().updateInterval;
 
   const systemStatus: SystemStatus = useMemo(() => {
@@ -152,25 +142,13 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
     [soundOn, selectedTrainId],
   );
 
-  // ---- Demo / Live 引擎主迴圈 ----
+  // ---- 即時資料主迴圈 ----
   useEffect(() => {
-    if (mode === 'demo') {
-      setArrivals([]);
-      const timer = window.setInterval(() => {
-        const now = Date.now();
-        const next = tickDemoTrains(trainsRef.current, now);
-        applyTrains(next, now);
-        setNextUpdateIn(1);
-      }, 1000);
-      return () => window.clearInterval(timer);
-    }
-
-    // Live mode：TDX 只提供車站到站看板，沒有列車即時位置。地圖上的列車圖示
+    // TDX 只提供車站到站看板，沒有列車即時位置。地圖上的列車圖示
     // 是從「每個方向最快進站」的看板資料反推「近似位置」，不是精確 GPS；
     // 車站彈窗顯示的到站看板才是完整、未經推算的原始資料。
-    if (!liveConfigured) {
+    if (!isLiveConfigured()) {
       setLiveError(true);
-      setModeState('demo');
       return;
     }
 
@@ -198,26 +176,16 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [mode, liveConfigured, updateInterval, applyTrains]);
+  }, [updateInterval, applyTrains]);
 
-  // ---- NEXT UPDATE 倒數（live） ----
+  // ---- NEXT UPDATE 倒數 ----
   useEffect(() => {
-    if (mode !== 'live') return;
     setNextUpdateIn(updateInterval);
     const timer = window.setInterval(() => {
       setNextUpdateIn((v) => Math.max(0, v - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [mode, updateInterval]);
-
-  const setMode = useCallback((m: Mode) => {
-    setModeState(m);
-    if (m === 'live' && !isLiveConfigured()) {
-      setLiveError(true);
-    } else if (m === 'demo') {
-      setLiveError(false);
-    }
-  }, []);
+  }, [updateInterval]);
 
   const toggleSound = useCallback(() => {
     setSoundOn((v) => !v);
@@ -247,7 +215,6 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: MetroStoreValue = {
-    mode,
     viewMode,
     setViewMode,
     language,
@@ -263,10 +230,8 @@ export function MetroStoreProvider({ children }: { children: ReactNode }) {
     selectedTrainId,
     selectedStationId,
     liveError,
-    liveConfigured,
     trainCount,
     delayCount,
-    setMode,
     toggleSound,
     setLanguage,
     setCrtOn,

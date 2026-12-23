@@ -22,7 +22,7 @@ export function estimateTravelTime(fromId: string, toId: string): number {
   return Math.min(210, Math.max(45, t));
 }
 
-/** 附加一點隨機變化（用於 demo 列車，避免全部同時到站） */
+/** 附加一點隨機變化，避免列車全部同時到站 */
 export function estimateTravelTimeVariant(fromId: string, toId: string, seed = 0): number {
   const base = estimateTravelTime(fromId, toId);
   const variance = ((seed * 37) % 21) - 10; // -10 ~ +10

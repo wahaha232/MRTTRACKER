@@ -13,19 +13,21 @@ export function StatusBar() {
     delayCount,
     lastUpdatedAt,
     nextUpdateIn,
-    mode,
   } = useMetroStore();
   const t = dictionaries[language];
 
-  const statusText =
-    systemStatus === 'normal'
+  // 還沒拿到任何資料時不能說「正常」
+  const statusText = lastUpdatedAt === null
+    ? t.notAvailable
+    : systemStatus === 'normal'
       ? t.allSystemsNormal
       : systemStatus === 'delay'
         ? t.minorDelays
         : t.serviceAlert;
 
-  const statusClass =
-    systemStatus === 'normal' ? 'dot--green' : systemStatus === 'delay' ? 'dot--yellow' : 'dot--red';
+  const statusClass = lastUpdatedAt === null
+    ? 'dot--yellow'
+    : systemStatus === 'normal' ? 'dot--green' : systemStatus === 'delay' ? 'dot--yellow' : 'dot--red';
 
   const updatedLabel = lastUpdatedAt ? formatClock(new Date(lastUpdatedAt)) : '--:--:--';
 
@@ -49,11 +51,9 @@ export function StatusBar() {
       <span className="mq-statusbar__stat">
         {t.updated} {updatedLabel}
       </span>
-      {mode === 'live' ? (
-        <span className="mq-statusbar__stat">
-          {t.nextUpdate} {formatCountdown(nextUpdateIn)}
-        </span>
-      ) : null}
+      <span className="mq-statusbar__stat">
+        {t.nextUpdate} {formatCountdown(nextUpdateIn)}
+      </span>
 
       <div className="mq-statusbar__right">
         <a

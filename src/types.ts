@@ -4,7 +4,6 @@
 // ---------------------------------------------------------------------------
 
 export type Language = 'zh' | 'en';
-export type Mode = 'demo' | 'live';
 /** map = 總覽地圖，strip = 單一路線直線圖（同時列出全部路線） */
 export type ViewMode = 'map' | 'strip';
 export type SystemStatus = 'normal' | 'delay' | 'alert';
@@ -72,7 +71,7 @@ export interface Train {
   direction: 1 | -1;
   /** 上次引擎更新時間（performance.now / Date.now） */
   updatedAt: number;
-  /** 本次行駛的終點站 id（Live Mode 為 TDX 回傳值；Demo Mode 為路徑終點推算值） */
+  /** 本次行駛的終點站 id（TDX 回傳值） */
   destinationStationId?: string;
 }
 
@@ -98,7 +97,7 @@ export interface StationArrival {
  * TDX「捷運車站電子看板」raw 資料（Rail/Metro/LiveBoard/TRTC）。
  * 官方捷運系統不對外公開列車即時 GPS 位置，只提供「車站到站看板」
  * （某站還有哪些車次、預估幾秒後到站），因此 Live Mode 呈現的是到站看板，
- * 不是地圖上移動的列車圖示（那是 Demo Mode 的模擬效果）。
+ * 不是地圖上移動的列車圖示。
  */
 export interface ApiArrivalRaw {
   lineId: string;

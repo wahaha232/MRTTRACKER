@@ -2,7 +2,7 @@
 // METRO QUEST — Live Mode API 客戶端
 // API endpoint 來自 .env：
 //   VITE_METRO_API_BASE_URL（僅非機密、經 proxy 轉發的端點；瀏覽器可存取）
-// 若未設定或連線失敗，呼叫端會自動 fallback 到 Demo Mode。
+// 若未設定或連線失敗，畫面顯示斷線警示並持續重試，不會改放模擬資料。
 //
 // ⚠️ 資安原則（務必遵守）：
 //   - API 金鑰（TDX Client ID / Secret）是「僅伺服器端」的密鑰，絕不能寫進
