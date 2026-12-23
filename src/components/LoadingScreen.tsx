@@ -3,6 +3,7 @@
 // 黑色背景 + 像素列車從左向右跑 + 進度條 → WORLD READY!
 // ---------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
+import { PixelSprite } from './PixelSprite';
 
 export function LoadingScreen() {
   const [progress, setProgress] = useState(0);
@@ -31,18 +32,8 @@ export function LoadingScreen() {
       <div className="mq-loading__train" aria-hidden="true">
         <div className="mq-loading__train-track" />
         <div className="mq-loading__train-sprite">
-          <svg width="80" height="24" viewBox="0 0 80 24">
-            <rect x="2" y="6" width="60" height="12" fill="#f2f4ff" stroke="#0a0e26" strokeWidth="2" />
-            <rect x="2" y="11" width="60" height="3" fill="#e3002c" />
-            <rect x="62" y="7" width="6" height="10" fill="#d5d9f0" stroke="#0a0e26" strokeWidth="2" />
-            <rect x="8" y="7" width="10" height="4" fill="#9be7ff" />
-            <rect x="22" y="7" width="10" height="4" fill="#9be7ff" />
-            <rect x="36" y="7" width="10" height="4" fill="#9be7ff" />
-            <rect x="64" y="8" width="3" height="3" fill="#fff6b8" />
-            <rect x="8" y="18" width="6" height="4" fill="#1a1f3d" />
-            <rect x="26" y="18" width="6" height="4" fill="#1a1f3d" />
-            <rect x="44" y="18" width="6" height="4" fill="#1a1f3d" />
-            <rect x="60" y="18" width="6" height="4" fill="#1a1f3d" />
+          <svg width="40" height="42" viewBox="-20 -21 40 42">
+            <PixelSprite name="train" size={3.2} />
           </svg>
         </div>
       </div>

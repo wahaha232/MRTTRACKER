@@ -296,6 +296,7 @@ function Dashboard() {
             minWidth: 0,
             minHeight: 0,
             position: 'relative',
+            overflow: 'hidden', // 收起的 bottom sheet 才不會蓋到廣告與狀態列
           }}
         >
           <WorldSelector />

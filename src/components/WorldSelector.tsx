@@ -30,7 +30,10 @@ export function WorldSelector() {
           className={`mq-worldbar__chip${selectedRouteId === route.id ? ' mq-worldbar__chip--active' : ''}`}
           onClick={() => selectRoute(selectedRouteId === route.id ? null : route.id)}
         >
-          {t.world} {String(route.worldId).padStart(2, '0')} · {route.shortName}
+          <span className="mq-worldbar__num" style={{ background: route.color }} aria-hidden="true">
+            {route.worldId}
+          </span>
+          {language === 'zh' ? route.nameZh : route.shortName}
         </button>
       ))}
       <div className="mq-worldbar__viewtoggle" role="group" aria-label={`${t.mapView} / ${t.stripView}`}>

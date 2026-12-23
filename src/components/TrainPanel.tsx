@@ -121,7 +121,7 @@ export function TrainPanel() {
 
         {!train ? (
           <div className="mq-train-detail" style={{ marginTop: 8 }}>
-            <div className="mq-panel-col__title" style={{ padding: '6px 8px', fontSize: 8 }}>
+            <div className="mq-panel-col__title" style={{ padding: '6px 8px' }}>
               {t.trains}
             </div>
             {list.map((tr) => (

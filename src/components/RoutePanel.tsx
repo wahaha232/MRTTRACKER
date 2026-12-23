@@ -80,7 +80,7 @@ export function RoutePanel() {
         {/* 延誤趨勢（加分功能）：每 ~30 秒取樣一次全系統延誤比例 */}
         {delayHistory.length > 1 ? (
           <div className="mq-delay-trend">
-            <div className="mq-panel-col__title" style={{ padding: '6px 8px', fontSize: 8 }}>
+            <div className="mq-panel-col__title" style={{ padding: '6px 8px' }}>
               {t.delayTrend}
             </div>
             <div className="mq-delay-trend__chart" aria-hidden="true">
@@ -100,7 +100,7 @@ export function RoutePanel() {
             </div>
             <div className="mq-delay-trend__legend">
               <span className="mq-delay-trend__cell">● {t.normal}</span>
-              <span className="mq-delay-trend__cell" style={{ color: 'var(--mq-yellow)' }}>
+              <span className="mq-delay-trend__cell" style={{ color: 'var(--mq-orange)' }}>
                 ● {t.delay}
               </span>
               <span className="mq-delay-trend__cell" style={{ color: 'var(--mq-red)' }}>

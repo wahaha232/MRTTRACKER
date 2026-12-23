@@ -15,9 +15,11 @@ interface StationPopupProps {
   /** 錨點位置（螢幕像素，map-wrap 座標系） */
   anchorX: number;
   anchorY: number;
+  /** 地圖容器大小：有給就保證彈窗不超出容器（空間不足時改往上開、內容可捲動） */
+  container?: { width: number; height: number };
 }
 
-export function StationPopup({ stationId, anchorX, anchorY }: StationPopupProps) {
+export function StationPopup({ stationId, anchorX, anchorY, container }: StationPopupProps) {
   const { language, mode, trains, arrivals, closeSelection } = useMetroStore();
   const t = dictionaries[language];
   const station = getStation(stationId);
@@ -29,14 +31,20 @@ export function StationPopup({ stationId, anchorX, anchorY }: StationPopupProps)
   const route = station.routeIds.length > 0 ? getRoute(station.routeIds[0]) : undefined;
 
   const width = 260;
-  const maxX = typeof window !== 'undefined' ? window.innerWidth - 24 : 600;
-  const maxY = typeof window !== 'undefined' ? window.innerHeight - 120 : 500;
+  const maxX = container ? container.width - width - 8 : window.innerWidth - 24;
+  const maxY = window.innerHeight - 120;
   const x = Math.min(Math.max(8, anchorX - width / 2), Math.max(8, maxX));
   const y = Math.min(Math.max(8, anchorY + 14), Math.max(8, maxY));
 
+  const placement = !container
+    ? { top: y }
+    : anchorY > container.height / 2
+      ? { bottom: Math.max(8, container.height - anchorY + 24), maxHeight: Math.min(anchorY, container.height) - 32 }
+      : { top: y, maxHeight: container.height - y - 8 };
+
   return (
     <div
-      style={{ position: 'absolute', left: x, top: y, zIndex: 30 }}
+      style={{ position: 'absolute', left: x, width, zIndex: 30, overflowY: 'auto', ...placement }}
       onClick={(e) => e.stopPropagation()}
     >
       <PixelWindow
@@ -51,7 +59,7 @@ export function StationPopup({ stationId, anchorX, anchorY }: StationPopupProps)
               <span
                 key={rid}
                 className="pixel-tag"
-                style={{ background: r.color, color: '#0a0e26' }}
+                style={{ background: r.color }}
               >
                 {language === 'zh' ? r.nameZh : r.nameEn}
               </span>
@@ -127,7 +135,7 @@ export function StationPopup({ stationId, anchorX, anchorY }: StationPopupProps)
             </span>
           </div>
         ) : null}
-        <span style={{ fontFamily: 'var(--mq-font-en)', fontSize: 8, color: 'var(--mq-text-dim)' }}>
+        <span style={{ fontFamily: 'var(--mq-font-en)', fontSize: 11, color: 'var(--mq-text-dim)' }}>
           {route ? `${route.shortName} · ${station.code}` : station.code}
         </span>
       </PixelWindow>

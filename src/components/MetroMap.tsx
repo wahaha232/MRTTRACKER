@@ -6,13 +6,16 @@
 import { useEffect, useMemo, useRef, useState, type WheelEvent as ReactWheelEvent } from 'react';
 import { useMetroStore } from '../store/MetroStore';
 import { dictionaries } from '../i18n/translations';
-import { STATIONS, getStation } from '../data/stations';
+import { getStation } from '../data/stations';
 import { ROUTES } from '../data/routes';
-import { ALL_ROUTE_PATHS, isTerminalFor } from '../utils/routeGeometry';
+import { ALL_ROUTE_PATHS } from '../utils/routeGeometry';
 import { interpolatedProgress, progressForTrain, calculateTrainPosition } from '../utils/calculateTrainPosition';
-import { TrainMarker, HEADING_ROTATION } from './TrainMarker';
+import { TrainMarker } from './TrainMarker';
+import { MapScenery } from './MapScenery';
+import { PixelSprite } from './PixelSprite';
 import { StationPopup } from './StationPopup';
 import { useReducedMotion } from '../utils/useReducedMotion';
+import { LABEL_FONT_SIZE, STATION_LABELS, UNIQUE_STATIONS } from '../utils/labelLayout';
 import type { Train, TrainPosition } from '../types';
 
 const WORLD_W = 1913;
@@ -29,7 +32,7 @@ function clampK(k: number): number {
 }
 
 /** 初始載入／重設視角固定的可視縮放比例（不再依世界地圖大小自動縮小以塞進畫面） */
-const INITIAL_SCALE = 0.55;
+const INITIAL_SCALE = 0.75;
 
 function applyTransform(g: SVGGElement | null, view: ViewState): void {
   if (!g) return;
@@ -39,81 +42,6 @@ function applyTransform(g: SVGGElement | null, view: ViewState): void {
 /** 將世界座標轉為容器像素座標 */
 function worldToScreen(p: { x: number; y: number }, view: ViewState) {
   return { x: p.x * view.k + view.x, y: p.y * view.k + view.y };
-}
-
-// ---------------------------------------------------------------------------
-// Pixel Environment（提示詞二十三：深藍天空 / pixel clouds / mountains /
-// trees / islands / water / buildings）—— 純裝飾，位於路線圖後方。
-// ---------------------------------------------------------------------------
-function PixelBackground() {
-  return (
-    <g aria-hidden="true">
-      {/* 深藍天空：直接鋪滿目前的世界地圖大小 */}
-      <rect x="0" y="0" width={WORLD_W} height={WORLD_H} fill="#10183f" />
-      {/* 以下裝飾座標是校準給舊版 1080x850 畫布的；世界地圖重排後放大到
-          {WORLD_W}x{WORLD_H}，故用等比例縮放讓裝飾物鋪滿整個新畫布，
-          不再只擠在左上一小塊。 */}
-      <g transform={`scale(${WORLD_W / 1080} ${WORLD_H / 850})`}>
-      {/* 星空 */}
-      {[
-        [60, 60], [120, 130], [210, 55], [300, 110], [390, 70], [470, 140],
-        [960, 60], [1020, 120], [900, 150], [820, 60], [700, 90], [640, 160],
-        [40, 250], [150, 260], [1010, 230], [180, 170], [280, 190],
-      ].map(([sx, sy], i) => (
-        <rect key={`star-${i}`} x={sx} y={sy} width="3" height="3" fill="#dfe7ff" opacity="0.7" />
-      ))}
-      {/* 月亮 */}
-      <rect x="985" y="52" width="26" height="26" fill="#ffd23f" />
-      <rect x="992" y="58" width="12" height="12" fill="#10183f" />
-      {/* 雲朵 */}
-      <rect x="80" y="90" width="60" height="10" fill="#e8ecff" opacity="0.8" />
-      <rect x="92" y="82" width="34" height="8" fill="#e8ecff" opacity="0.8" />
-      <rect x="780" y="110" width="70" height="10" fill="#e8ecff" opacity="0.6" />
-      <rect x="795" y="100" width="40" height="10" fill="#e8ecff" opacity="0.6" />
-      <rect x="360" y="70" width="50" height="8" fill="#e8ecff" opacity="0.45" />
-      {/* 遠山 */}
-      {[
-        [0, 470, 30], [30, 450, 34], [60, 480, 26], [90, 455, 30],
-        [960, 480, 30], [990, 455, 34], [1020, 470, 26], [1050, 450, 30],
-      ].map(([mx, my, mh], i) => (
-        <polygon key={`mt-${i}`} points={`${mx},${my + (mh as number) * 2} ${mx + (mh as number) / 2},${my} ${mx + (mh as number)},${my + (mh as number) * 2}`} fill="#0d1440" />
-      ))}
-      {/* 水 */}
-      <rect x="0" y="790" width="230" height="60" fill="#0e2f56" />
-      <rect x="60" y="798" width="14" height="4" fill="#1b5a86" />
-      <rect x="110" y="812" width="14" height="4" fill="#1b5a86" />
-      <rect x="170" y="800" width="10" height="3" fill="#1b5a86" />
-      <rect x="240" y="805" width="16" height="4" fill="#0e2f56" />
-      <rect x="290" y="818" width="16" height="4" fill="#1b5a86" />
-      <rect x="980" y="770" width="100" height="80" fill="#0e2f56" />
-      <rect x="1000" y="790" width="12" height="4" fill="#1b5a86" />
-      <rect x="1040" y="805" width="12" height="4" fill="#1b5a86" />
-      {/* 樹木 */}
-      {[
-        [30, 690], [70, 705], [115, 690], [160, 720], [1000, 700], [1030, 720],
-        [1060, 690], [180, 660], [55, 760], [95, 775], [1005, 745],
-      ].map(([tx, ty], i) => (
-        <g key={`tree-${i}`}>
-          <rect x={tx} y={ty} width="6" height="8" fill="#1c3a1f" />
-          <rect x={tx - 5} y={ty - 8} width="16" height="10" fill="#2f6b33" />
-        </g>
-      ))}
-      {/* 建築群 */}
-      {[
-        [20, 620], [34, 606], [50, 630], [70, 612], [86, 632],
-        [930, 610], [948, 596], [964, 620], [982, 604], [998, 628],
-      ].map(([bx, by], i) => (
-        <rect key={`bld-${i}`} x={bx} y={by} width="10" height={770 - (by as number)} fill="#1b2653" stroke="#26346b" strokeWidth="1" />
-      ))}
-      {[30, 44, 60, 74, 88].map((ox, i) => (
-        <rect key={`win-${i}`} x={ox} y="630" width="3" height="3" fill="#ffd23f" opacity="0.7" />
-      ))}
-      {[940, 956, 972, 988, 1004].map((ox, i) => (
-        <rect key={`win2-${i}`} x={ox} y="612" width="3" height="3" fill="#4ef6ff" opacity="0.7" />
-      ))}
-      </g>
-    </g>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -230,8 +158,10 @@ export function MetroMap() {
       setView(v);
     };
     fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    // 觀察容器而非 window：連線警示橫幅出現 / 消失也會改變地圖高度
+    const observer = new ResizeObserver(fit);
+    if (wrapRef.current) observer.observe(wrapRef.current);
+    return () => observer.disconnect();
   }, [reduced]);
 
   // ---- 主 rAF 迴圈：平滑位移 + 套用 transform ----
@@ -476,9 +406,9 @@ export function MetroMap() {
         }}
       >
         <g ref={gRef}>
-          <PixelBackground />
+          <MapScenery />
 
-          {/* 路線（提示詞八：pixel border / glow / shadow） */}
+          {/* 路線：黑邊 + 路線色 + 虛線路面 */}
           {ALL_ROUTE_PATHS.map((rp) => {
             const route = ROUTES.find((r) => r.id === rp.routeId);
             if (!route) return null;
@@ -493,21 +423,18 @@ export function MetroMap() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <path className="mq-route-path mq-route-shadow" d={rp.d} />
-                <path className="mq-route-path mq-route-glow" d={rp.d} stroke={route.color} />
                 <path className="mq-route-path mq-route-core" d={rp.d} stroke={route.color} />
+                <path className="mq-route-path mq-route-dash" d={rp.d} />
               </g>
             );
           })}
 
           {/* 車站（提示詞九：普通站 / 轉乘站 / 終點站） */}
-          {STATIONS.map((station) => {
+          {UNIQUE_STATIONS.map((station) => {
             const onSelectedRoute =
               selectedRouteId === null || station.routeIds.includes(selectedRouteId);
             const dimmed = selectedRouteId !== null && !onSelectedRoute;
-            const dx = station.x - WORLD_W / 2;
-            const anchorEnd = dx >= 0 ? 'start' : 'end';
-            const labelX = station.x + (dx >= 0 ? 12 : -12);
-            const labelY = station.y - 10;
+            const isTransfer = station.routeIds.length > 1;
             return (
               <g
                 key={station.id}
@@ -515,7 +442,7 @@ export function MetroMap() {
                 role="button"
                 tabIndex={0}
                 aria-label={`${language === 'zh' ? station.nameZh : station.nameEn} station`}
-                opacity={dimmed ? 0.35 : 1}
+                opacity={dimmed ? 0.3 : 1}
                 onClick={(e) => {
                   e.stopPropagation();
                   selectStation(station.id);
@@ -527,20 +454,23 @@ export function MetroMap() {
                   }
                 }}
               >
-                {/* 車站標記已移除，僅保留站名與可點擊/鍵盤操作的透明命中區 */}
-                <rect
-                  x={station.x - 10}
-                  y={station.y - 10}
-                  width="20"
-                  height="20"
-                  fill="transparent"
-                />
-                <text className="mq-station__label" x={labelX} y={labelY} textAnchor={anchorEnd}>
-                  {language === 'zh' ? station.nameZh : station.nameEn}
-                </text>
-                <text className="mq-station__label--en" x={labelX} y={labelY + 11} textAnchor={anchorEnd}>
-                  {language === 'zh' ? station.code : station.nameEn}
-                </text>
+                <rect x={station.x - 18} y={station.y - 18} width="36" height="36" fill="transparent" />
+                {isTransfer ? (
+                  <g className="mq-node">
+                    <rect x={station.x - 14} y={station.y - 14} width="28" height="28" fill="#ffd23f" />
+                    <rect x={station.x - 7} y={station.y - 7} width="14" height="14" fill="#fff8e8" />
+                  </g>
+                ) : station.terminal ? (
+                  <PixelSprite
+                    name="castle"
+                    x={station.x}
+                    y={station.y}
+                    size={2.8}
+                    color={ROUTES.find((r) => r.id === station.routeIds[0])?.color}
+                  />
+                ) : (
+                  <circle className="mq-node" cx={station.x} cy={station.y} r="9" fill="#fff8e8" />
+                )}
               </g>
             );
           })}
@@ -554,17 +484,13 @@ export function MetroMap() {
             return (
               <g
                 key={train.id}
-                transform={`translate(${pos.x.toFixed(2)} ${pos.y.toFixed(2)}) rotate(${
-                  HEADING_ROTATION[pos.heading] ?? 0
-                })`}
-                opacity={dimmed ? 0.5 : 1}
+                transform={`translate(${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`}
+                opacity={dimmed ? 0.25 : 1}
                 pointerEvents="auto"
               >
-                {isSel ? (
-                  <rect x="-28" y="-18" width="56" height="36" fill="none" stroke="#4ef6ff" strokeWidth="2" opacity="0.9" />
-                ) : null}
                 <TrainMarker
                   color={route?.color ?? '#888'}
+                  heading={pos.heading}
                   selected={isSel}
                   delayed={train.status === 'delay'}
                   trainId={train.id}
@@ -573,6 +499,21 @@ export function MetroMap() {
               </g>
             );
           })}
+
+          {/* 站名：最上層，位置由 labelLayout 避開路線 */}
+          <g className="mq-station__labels" fontSize={LABEL_FONT_SIZE[language]} aria-hidden="true">
+            {STATION_LABELS[language].map(({ station, text, x, y, anchor }) => (
+              <text
+                key={station.id}
+                x={x}
+                y={y}
+                textAnchor={anchor}
+                opacity={selectedRouteId === null || station.routeIds.includes(selectedRouteId) ? 1 : 0.3}
+              >
+                {text}
+              </text>
+            ))}
+          </g>
         </g>
       </svg>
 
@@ -591,18 +532,15 @@ export function MetroMap() {
 
       {/* 世界標題 */}
       <div className="mq-map__overlay">
-        <div style={{ position: 'absolute', top: 10, left: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span
-            className="pixel-tag"
-            style={{ background: selectedRoute?.color ?? '#2d3a7d', color: '#0a0e26', borderColor: '#0a0e26' }}
-          >
+        <div style={{ position: 'absolute', top: 10, left: 12, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+          <span className="pixel-tag" style={{ background: selectedRoute?.color ?? '#ffd23f' }}>
             {selectedRoute
               ? `${t.world} ${String(selectedRoute.worldId).padStart(2, '0')} · ${
                   language === 'zh' ? selectedRoute.nameZh : selectedRoute.nameEn
                 }`
               : 'METRO WORLD'}
           </span>
-          <span className="pixel-tag" style={{ background: 'rgba(16,26,69,0.9)', color: 'var(--mq-text-dim)', borderColor: '#0a0e26' }}>
+          <span className="pixel-tag">
             {t.selectStationHint}
           </span>
         </div>
@@ -657,6 +595,7 @@ export function MetroMap() {
           stationId={selectedStation.id}
           anchorX={stationAnchor.x}
           anchorY={stationAnchor.y}
+          container={containerSize}
         />
       ) : null}
     </div>

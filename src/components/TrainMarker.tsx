@@ -1,21 +1,22 @@
 // ---------------------------------------------------------------------------
 // METRO QUEST — Pixel Train（提示詞十）
-// 自製像素列車：車頭 / 車窗 / 車身 / 車燈 / 車輪 / route color stripe。
-// 面朝東方；由 MetroMap 依 heading 旋轉。
+// 正面像素列車，車身為路線色；車身永遠保持直立，行進方向由旁邊的箭頭表示。
 // ---------------------------------------------------------------------------
+import { PixelSprite } from './PixelSprite';
 
 interface TrainMarkerProps {
   color: string;
+  heading: string;
   selected: boolean;
   delayed: boolean;
   trainId: string;
   onClick: () => void;
 }
 
-export function TrainMarker({ color, selected, delayed, trainId, onClick }: TrainMarkerProps) {
+export function TrainMarker({ color, heading, selected, delayed, trainId, onClick }: TrainMarkerProps) {
   return (
     <g
-      className={`mq-train${selected ? ' mq-train--selected' : ''}${delayed ? ' mq-train--delay' : ''}`}
+      className={`mq-train${selected ? ' mq-train--selected' : ''}`}
       role="button"
       tabIndex={0}
       aria-label={`Train ${trainId}`}
@@ -30,33 +31,28 @@ export function TrainMarker({ color, selected, delayed, trainId, onClick }: Trai
         }
       }}
     >
-      {/* hit area */}
-      <rect className="mq-train__hit" x="-26" y="-15" width="52" height="30" />
-      {/* 車身 */}
-      <rect className="mq-train__body" x="-22" y="-10" width="36" height="12" />
-      {/* 車頂 */}
-      <rect x="-20" y="-9" width="32" height="2" fill="#c9cfe8" stroke="#0a0e26" strokeWidth="0.6" />
-      {/* route color stripe */}
-      <rect className="mq-train__stripe" x="-22" y="-3" width="36" height="3" fill={color} stroke="#0a0e26" strokeWidth="0.6" />
-      {/* 車窗 */}
-      <rect className="mq-train__window" x="-18" y="-8" width="6" height="4" />
-      <rect className="mq-train__window" x="-10" y="-8" width="6" height="4" />
-      <rect className="mq-train__window" x="-2" y="-8" width="6" height="4" />
-      {/* 車頭 */}
-      <rect x="14" y="-9" width="3" height="10" fill="#d5d9f0" stroke="#0a0e26" strokeWidth="0.8" />
-      {/* 車頭燈 */}
-      <rect className="mq-train__light" x="15" y="-7" width="2" height="2" />
-      {/* 車輪 */}
-      <rect x="-18" y="2" width="4" height="3" fill="#1a1f3d" />
-      <rect x="-6" y="2" width="4" height="3" fill="#1a1f3d" />
-      <rect x="6" y="2" width="4" height="3" fill="#1a1f3d" />
-      <rect x="14" y="2" width="3" height="3" fill="#1a1f3d" />
+      <circle r="20" fill="transparent" />
+      {selected ? <circle className="mq-train__ring" r="24" /> : null}
+      <path
+        d="M16 -7 L25 0 L16 7 Z"
+        fill="#fff8e8"
+        stroke="#1a0f08"
+        strokeWidth="2.5"
+        transform={`rotate(${HEADING_ROTATION[heading] ?? 0})`}
+      />
+      <PixelSprite name="train" size={2.1} color={color} />
+      {delayed ? (
+        <g className="mq-train__alert">
+          <rect x="7" y="-24" width="13" height="16" fill="#ffd23f" stroke="#1a0f08" strokeWidth="2" />
+          <path d="M12 -21h3v6h-3z M12 -13h3v2.5h-3z" fill="#1a0f08" />
+        </g>
+      ) : null}
     </g>
   );
 }
 
-/** heading → 旋轉角度（面東為 0 度） */
-export const HEADING_ROTATION: Record<string, number> = {
+/** heading → 箭頭旋轉角度（面東為 0 度） */
+const HEADING_ROTATION: Record<string, number> = {
   E: 0,
   NE: -45,
   N: -90,

@@ -20,7 +20,7 @@ import { formatSeconds } from '../utils/time';
 import type { Route, Train } from '../types';
 
 const STATION_GAP = 64;
-const TRACK_HEIGHT = 132;
+const TRACK_HEIGHT = 148;
 
 interface ActiveStation {
   routeId: string;

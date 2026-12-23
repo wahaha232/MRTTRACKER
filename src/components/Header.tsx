@@ -78,10 +78,6 @@ export function Header() {
           <span className="mq-clock__tz">{t.timezoneLabel}</span>
         </div>
 
-        <span className={`mq-mode-tag${mode === 'live' ? ' mq-mode-tag--live' : ''}`}>
-          {mode === 'demo' ? t.demoMode : t.liveMode}
-        </span>
-
         <button type="button" className="pixel-btn" onClick={switchMode} aria-label="Toggle mode">
           {mode === 'demo' ? t.liveMode : t.demoMode}
         </button>
