@@ -74,6 +74,14 @@ describe('adaptApiArrivalsToTrains（用到站看板反推近似列車位置）'
     expect(trains[0]!.remainingSeconds).toBe(30);
   });
 
+  it('同名轉乘站要對應到該路線自己的車站', () => {
+    const [br] = adaptApiArrivalsToTrains([raw({ lineId: 'BR', stationId: 'BR22', destinationName: '南港展覽館' })]);
+    expect(br!.destinationStationId).toBe('br-nangang-exhibition');
+    const [o] = adaptApiArrivalsToTrains([raw({ lineId: 'O', stationId: 'O13', destinationName: '迴龍' })]);
+    expect(o!.currentStationId).toBe('o-daqiaotou');
+    expect(o!.destinationStationId).toBe('o-huilong');
+  });
+
   it('未知路線／站碼／目的地站名的資料會被忽略', () => {
     const trains = adaptApiArrivalsToTrains([
       raw({ lineId: 'ZZ', stationId: 'R14', destinationName: '象山' }),

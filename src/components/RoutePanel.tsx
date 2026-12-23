@@ -7,7 +7,7 @@ import { ROUTES } from '../data/routes';
 import { dictionaries } from '../i18n/translations';
 
 export function RoutePanel() {
-  const { language, trains, selectedRouteId, selectRoute, delayHistory } = useMetroStore();
+  const { language, trains, selectedRouteId, selectRoute, delayHistory, mode } = useMetroStore();
   const t = dictionaries[language];
 
   const countByRoute = (routeId: string) => trains.filter((tr) => tr.routeId === routeId).length;
@@ -68,6 +68,8 @@ export function RoutePanel() {
                     <span className="mq-status-badge mq-status-badge--delay">
                       {t.delay} +{delay}
                     </span>
+                  ) : mode === 'live' && count === 0 ? (
+                    <span className="mq-status-badge">{t.notAvailable}</span>
                   ) : (
                     <span className="mq-status-badge mq-status-badge--normal">{t.normal}</span>
                   )}

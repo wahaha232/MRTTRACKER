@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// METRO QUEST — World Selector（提示詞二十四：WORLD 01 ~ 06）
+// METRO QUEST — World Selector（提示詞二十四：WORLD 01 ~ 10）
 // 點擊 World 後中央地圖只 highlight 該路線。
 // ---------------------------------------------------------------------------
 import { useMetroStore } from '../store/MetroStore';

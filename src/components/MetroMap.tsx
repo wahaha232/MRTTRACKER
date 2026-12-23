@@ -8,7 +8,7 @@ import { useMetroStore } from '../store/MetroStore';
 import { dictionaries } from '../i18n/translations';
 import { getStation } from '../data/stations';
 import { ROUTES } from '../data/routes';
-import { ALL_ROUTE_PATHS } from '../utils/routeGeometry';
+import { ALL_ROUTE_PATHS, pointsForIds } from '../utils/routeGeometry';
 import { interpolatedProgress, progressForTrain, calculateTrainPosition } from '../utils/calculateTrainPosition';
 import { TrainMarker } from './TrainMarker';
 import { MapScenery } from './MapScenery';
@@ -18,8 +18,9 @@ import { useReducedMotion } from '../utils/useReducedMotion';
 import { LABEL_FONT_SIZE, STATION_LABELS, UNIQUE_STATIONS } from '../utils/labelLayout';
 import type { Train, TrainPosition } from '../types';
 
-const WORLD_W = 1913;
-const WORLD_H = 1614;
+/** 初始視角中心（台北市區） */
+const HOME_X = 956;
+const HOME_Y = 807;
 
 interface ViewState {
   x: number;
@@ -28,7 +29,7 @@ interface ViewState {
 }
 
 function clampK(k: number): number {
-  return Math.min(4.5, Math.max(0.35, k));
+  return Math.min(4.5, Math.max(0.28, k));
 }
 
 /** 初始載入／重設視角固定的可視縮放比例（不再依世界地圖大小自動縮小以塞進畫面） */
@@ -148,8 +149,8 @@ export function MetroMap() {
       setContainerSize({ width: rect.width, height: rect.height });
       const k = clampK(INITIAL_SCALE);
       const v: ViewState = {
-        x: rect.width / 2 - (WORLD_W / 2) * k,
-        y: rect.height / 2 - (WORLD_H / 2) * k,
+        x: rect.width / 2 - HOME_X * k,
+        y: rect.height / 2 - HOME_Y * k,
         k,
       };
       viewRef.current = v;
@@ -212,6 +213,23 @@ export function MetroMap() {
     void v;
   }, [selectedTrainId, positions, reduced]);
 
+  // ---- 選擇路線時移動並縮放到整條路線（外圍路線不在初始畫面內） ----
+  useEffect(() => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    const path = ALL_ROUTE_PATHS.find((p) => p.routeId === selectedRouteId);
+    if (!rect || !path) return;
+    const pts = pointsForIds(path.stationIds);
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // 四周預留站名空間，底部扣掉圖例與操作說明
+    const height = rect.height - 110;
+    const k = clampK(Math.min(rect.width / (x1 - x0 + 280), height / (y1 - y0 + 120), 1.2));
+    const v = { x: rect.width / 2 - ((x0 + x1) / 2) * k, y: height / 2 - ((y0 + y1) / 2) * k, k };
+    if (reduced) commitView(v);
+    else targetRef.current = v;
+  }, [selectedRouteId, reduced]);
+
   // ---- 縮放 ----
   /** 統一提交視圖：立即套用 transform。reduced-motion 模式停用 rAF 平滑迴圈，
       若只更新 ref/state 而不 applyTransform，畫面上不會有任何變化（縮放失效）。 */
@@ -245,8 +263,8 @@ export function MetroMap() {
     if (!rect || rect.width === 0 || rect.height === 0) return;
     const k = clampK(INITIAL_SCALE);
     const nv: ViewState = {
-      x: rect.width / 2 - (WORLD_W / 2) * k,
-      y: rect.height / 2 - (WORLD_H / 2) * k,
+      x: rect.width / 2 - HOME_X * k,
+      y: rect.height / 2 - HOME_Y * k,
       k,
     };
     viewRef.current = nv;
@@ -369,7 +387,7 @@ export function MetroMap() {
         h.toggleLegend();
       } else if (key === 'escape') {
         h.close();
-      } else if (key >= '1' && key <= '6') {
+      } else if (key >= '1' && key <= '9') {
         const route = ROUTES[Number(key) - 1];
         h.selectRoute(route ? route.id : null);
       } else if (key === '0') {

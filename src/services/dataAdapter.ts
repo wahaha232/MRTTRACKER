@@ -7,31 +7,28 @@
 // 精確位置。
 // TDX 的 StationID / LineID 格式可能與本專案的官方站碼/路線 id 有些微差異
 // （例如大小寫、是否帶 "TRTC-" 前綴），故用寬鬆比對；若實際串接後對不上，
-// 可能要依實際回傳值調整下方 lookupStationByCode / lookupRouteByLineId。
+// 可能要依實際回傳值調整下方 lookupStation / lookupRouteByLineId。
 // ---------------------------------------------------------------------------
 import type { ApiArrivalRaw, StationArrival, Train } from '../types';
 import { getRoute, ROUTES } from '../data/routes';
 import { STATION_MAP } from '../data/stations';
 import { estimateTravelTimeVariant } from '../data/travelTimes';
 
-/** 依 TDX StationID 比對回本專案的官方站碼（code），找不到再試中文/英文站名 */
-function lookupStationByCode(raw: string): string | undefined {
+/**
+ * 在「該路線」的車站中，依站碼 → 站名 → 部分站名 → 英文名比對。
+ * 只找同路線：轉乘站同名（如南港展覽館、頂埔），跨線比對會拿到別條線的車站。
+ */
+function lookupStation(raw: string, routeId: string): string | undefined {
   const s = raw.trim();
   if (!s) return undefined;
-  const upper = s.toUpperCase();
-  for (const st of STATION_MAP.values()) {
-    if (st.code.toUpperCase() === upper) return st.id;
-  }
-  const byId = STATION_MAP.get(s);
-  if (byId) return byId.id;
-  for (const st of STATION_MAP.values()) {
-    if (st.nameZh === s || s.includes(st.nameZh)) return st.id;
-  }
+  const stations = routePaths(routeId).flat().flatMap((id) => STATION_MAP.get(id) ?? []);
   const lower = s.toLowerCase();
-  for (const st of STATION_MAP.values()) {
-    if (st.nameEn.toLowerCase() === lower) return st.id;
-  }
-  return undefined;
+  const found =
+    stations.find((st) => st.code.toLowerCase() === lower) ??
+    stations.find((st) => st.nameZh === s) ??
+    stations.find((st) => s.includes(st.nameZh)) ??
+    stations.find((st) => st.nameEn.toLowerCase() === lower);
+  return found?.id;
 }
 
 /** 依 TDX LineID 比對回本專案的路線 id（去除常見的 "TRTC-" 前綴後比對） */
@@ -47,8 +44,8 @@ function lookupRouteByLineId(raw: string): string | undefined {
 export function adaptApiArrivals(raw: ApiArrivalRaw[]): StationArrival[] {
   const arrivals: StationArrival[] = [];
   for (const item of raw) {
-    const stationId = lookupStationByCode(item.stationId);
     const routeId = lookupRouteByLineId(item.lineId);
+    const stationId = routeId && lookupStation(item.stationId, routeId);
     if (!stationId || !routeId) continue;
     arrivals.push({
       stationId,
@@ -86,9 +83,9 @@ export function adaptApiArrivalsToTrains(raw: ApiArrivalRaw[]): Train[] {
   const bestByKey = new Map<string, Candidate>();
 
   for (const item of raw) {
-    const stationId = lookupStationByCode(item.stationId);
     const routeId = lookupRouteByLineId(item.lineId);
-    const destinationId = lookupStationByCode(item.destinationName);
+    const stationId = routeId && lookupStation(item.stationId, routeId);
+    const destinationId = routeId && lookupStation(item.destinationName, routeId);
     if (!stationId || !routeId || !destinationId) continue;
 
     const paths = routePaths(routeId);

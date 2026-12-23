@@ -28,11 +28,11 @@ describe('nextPair（列車到站後的下一個 current/next 配對）', () => 
     expect(pair).toEqual({ current: 'r-zhuwei', next: 'r-guandu', dir: 1 });
   });
 
-  it('到達主線終點（象山）時掉頭反向', () => {
-    const taipei101 = 'r-taipei101';
+  it('到達主線終點（廣慈/奉天宮）時掉頭反向', () => {
     const xiangshan = 'r-xiangshan';
-    const pair = nextPair(R, makeTrain({ currentStationId: taipei101, nextStationId: xiangshan, direction: 1 }));
-    expect(pair).toEqual({ current: xiangshan, next: taipei101, dir: -1 });
+    const guangci = 'r-guangci';
+    const pair = nextPair(R, makeTrain({ currentStationId: xiangshan, nextStationId: guangci, direction: 1 }));
+    expect(pair).toEqual({ current: guangci, next: xiangshan, dir: -1 });
   });
 
   it('支線終點（新北投）抵達後掉頭', () => {
@@ -62,9 +62,9 @@ describe('nextPair（列車到站後的下一個 current/next 配對）', () => 
 });
 
 describe('generateMockTrains', () => {
-  it('產生 128 台 demo 列車', () => {
+  it('產生 178 台 demo 列車', () => {
     const trains = generateMockTrains();
-    expect(trains).toHaveLength(128);
+    expect(trains).toHaveLength(178);
   });
 
   it('每台列車的 current/next 都是合法相鄰配對', () => {

@@ -1199,8 +1199,13 @@
   display: flex;
   gap: 6px;
   margin-left: auto;
-  padding-left: 6px;
+  padding-left: 8px;
   flex: 0 0 auto;
+  /* 路線多到要橫向捲動時，切換鈕固定在右側 */
+  position: sticky;
+  right: -10px;
+  padding-right: 10px;
+  background: var(--mq-border-dark);
 }
 
 .mq-strip-wrap {
@@ -1386,6 +1391,9 @@
 }
 
 @media (max-width: 720px) {
+  .mq-worldbar__viewtoggle {
+    position: static;
+  }
   .mq-strip-wrap {
     padding: 8px 8px 16px;
   }

@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------
 import { useMetroStore } from '../store/MetroStore';
 import { dictionaries } from '../i18n/translations';
-import { getStation } from '../data/stations';
+import { STATIONS, getStation } from '../data/stations';
 import { getRoute } from '../data/routes';
 import { formatSeconds } from '../utils/time';
 import { PixelWindow } from './PixelWindow';
@@ -26,9 +26,11 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
   if (!station) return null;
 
   const isLive = mode === 'live';
-  const stationTrains = trains.filter((tr) => tr.nextStationId === stationId);
-  const stationArrivals = arrivals.filter((a) => a.stationId === stationId);
-  const route = station.routeIds.length > 0 ? getRoute(station.routeIds[0]) : undefined;
+  // 轉乘站每條路線各有一筆、座標相同，要一起查才看得到所有路線的車
+  const platforms = STATIONS.filter((s) => s.x === station.x && s.y === station.y);
+  const here = (id: string) => platforms.some((s) => s.id === id);
+  const stationTrains = trains.filter((tr) => here(tr.nextStationId));
+  const stationArrivals = arrivals.filter((a) => here(a.stationId));
 
   const width = 260;
   const maxX = container ? container.width - width - 8 : window.innerWidth - 24;
@@ -67,13 +69,6 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
           })}
         </div>
 
-        {station.routeIds.length > 1 ? (
-          <div className="mq-arrival-row">
-            <span className="mq-arrival-row__dir">{t.transfer}</span>
-            <span className="mq-arrival-row__time">{t.none}</span>
-          </div>
-        ) : null}
-
         {isLive ? (
           stationArrivals.length === 0 ? (
             <div className="mq-arrival-row">
@@ -81,7 +76,7 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
               <span className="mq-arrival-row__time">{t.none}</span>
             </div>
           ) : (
-            stationArrivals.slice(0, 4).map((a, i) => {
+            stationArrivals.slice(0, 8).map((a, i) => {
               const r = getRoute(a.routeId);
               return (
                 <div className="mq-arrival-row" key={`${a.routeId}-${i}`}>
@@ -101,7 +96,7 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
             <span className="mq-arrival-row__time">--</span>
           </div>
         ) : (
-          stationTrains.slice(0, 4).map((tr) => {
+          stationTrains.slice(0, 8).map((tr) => {
             const cur = getStation(tr.currentStationId);
             const r = getRoute(tr.routeId);
             return (
@@ -136,7 +131,7 @@ export function StationPopup({ stationId, anchorX, anchorY, container }: Station
           </div>
         ) : null}
         <span style={{ fontFamily: 'var(--mq-font-en)', fontSize: 11, color: 'var(--mq-text-dim)' }}>
-          {route ? `${route.shortName} · ${station.code}` : station.code}
+          {platforms.map((s) => s.code).join(' · ')}
         </span>
       </PixelWindow>
     </div>

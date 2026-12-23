@@ -6,7 +6,7 @@ import type { Route, Train } from '../types';
 import { ROUTES, getRoute } from '../data/routes';
 import { estimateTravelTimeVariant } from '../data/travelTimes';
 
-/** 每個路線的列車數，合計 128 台 */
+/** 每個路線的列車數，合計 178 台 */
 const TRAIN_COUNTS: Record<string, number> = {
   R: 24,
   BL: 28,
@@ -14,6 +14,10 @@ const TRAIN_COUNTS: Record<string, number> = {
   O: 20,
   BR: 18,
   Y: 14,
+  A: 20,
+  V: 10,
+  K: 8,
+  LB: 12,
 };
 
 /** 可延誤秒數（低機率） */
@@ -34,7 +38,7 @@ function mulberry32(seed: number): () => number {
 /**
  * 路線專屬亂數種子：用 FNV-1a hash 對 route.id 的「字元內容」計算，
  * 避免過去用「字串長度」當種子——不同 id 但同長度（如 R/G/O/Y）會產生
- * 較相似的隨機模式。再混入唯一的 worldId 讓六條路線種子完全分離。
+ * 較相似的隨機模式。再混入唯一的 worldId 讓各路線種子完全分離。
  */
 function routeSeed(route: Route): number {
   let h = 0x811c9dc5; // FNV offset basis
@@ -78,7 +82,7 @@ export function nextPair(route: Route, train: Train): { current: string; next: s
   return { current: train.nextStationId, next: train.currentStationId, dir: train.direction === 1 ? -1 : 1 };
 }
 
-/** 產生一批 demo 列車（跨六條路線、不同方向、不同速度） */
+/** 產生一批 demo 列車（跨所有路線、不同方向、不同速度） */
 export function generateMockTrains(): Train[] {
   const now = Date.now();
   const trains: Train[] = [];

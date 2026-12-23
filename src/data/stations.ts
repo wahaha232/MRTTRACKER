@@ -1,14 +1,15 @@
 // ---------------------------------------------------------------------------
 // METRO QUEST — 車站資料
 // 座標為「官方路線圖」風格的網格化 schematic：路線只走水平／垂直／45°角，
-// 站距拉開避免擁擠。viewBox 為 0 0 1913 1614。
+// 站距拉開避免擁擠。市區約在 0..1913 × 0..1614，外圍路線會用到負座標。
+// 同一車站有多條路線時各有一筆，座標必須完全相同（地圖與彈窗以座標合併）。
 // ---------------------------------------------------------------------------
 import type { Station } from '../types';
 
 export const STATIONS: Station[] = [
   // ===== R 淡水信義線（Red） =====
   { id: 'r-tamsui', code: 'R28', nameZh: '淡水', nameEn: 'Tamsui', routeIds: ['R'], x: 465, y: 70, terminal: true },
-  { id: 'r-hongshulin', code: 'R27', nameZh: '紅樹林', nameEn: 'Hongshulin', routeIds: ['R'], x: 465, y: 123 },
+  { id: 'r-hongshulin', code: 'R27', nameZh: '紅樹林', nameEn: 'Hongshulin', routeIds: ['R', 'V'], x: 465, y: 123 },
   { id: 'r-zhuwei', code: 'R26', nameZh: '竹圍', nameEn: 'Zhuwei', routeIds: ['R'], x: 465, y: 176 },
   { id: 'r-guandu', code: 'R25', nameZh: '關渡', nameEn: 'Guandu', routeIds: ['R'], x: 465, y: 229 },
   { id: 'r-zhongyi', code: 'R24', nameZh: '忠義', nameEn: 'Zhongyi', routeIds: ['R'], x: 465, y: 282 },
@@ -34,10 +35,11 @@ export const STATIONS: Station[] = [
   { id: 'r-daan', code: 'R05', nameZh: '大安', nameEn: 'Daan', routeIds: ['R', 'BR'], x: 1151, y: 1028 },
   { id: 'r-xinyi-anhe', code: 'R04', nameZh: '信義安和', nameEn: 'Xinyi Anhe', routeIds: ['R'], x: 1229, y: 1028 },
   { id: 'r-taipei101', code: 'R03', nameZh: '台北101/世貿', nameEn: 'Taipei 101/World Trade Center', routeIds: ['R'], x: 1283, y: 974 },
-  { id: 'r-xiangshan', code: 'R02', nameZh: '象山', nameEn: 'Xiangshan', routeIds: ['R'], x: 1335, y: 922, terminal: true },
+  { id: 'r-xiangshan', code: 'R02', nameZh: '象山', nameEn: 'Xiangshan', routeIds: ['R'], x: 1335, y: 922 },
+  { id: 'r-guangci', code: 'R01', nameZh: '廣慈/奉天宮', nameEn: 'Guangci/Fengtian Temple', routeIds: ['R'], x: 1411, y: 922, terminal: true },
 
   // ===== BL 板南線（Blue） =====
-  { id: 'bl-dingpu', code: 'BL01', nameZh: '頂埔', nameEn: 'Dingpu', routeIds: ['BL'], x: 118, y: 1243, terminal: true },
+  { id: 'bl-dingpu', code: 'BL01', nameZh: '頂埔', nameEn: 'Dingpu', routeIds: ['BL', 'LB'], x: 118, y: 1243, terminal: true },
   { id: 'bl-yongning', code: 'BL02', nameZh: '永寧', nameEn: 'Yongning', routeIds: ['BL'], x: 194, y: 1243 },
   { id: 'bl-tucheng', code: 'BL03', nameZh: '土城', nameEn: 'Tucheng', routeIds: ['BL'], x: 270, y: 1243 },
   { id: 'bl-haishan', code: 'BL04', nameZh: '海山', nameEn: 'Haishan', routeIds: ['BL'], x: 346, y: 1243 },
@@ -78,7 +80,7 @@ export const STATIONS: Station[] = [
   { id: 'g-beimen', code: 'G13', nameZh: '北門', nameEn: 'Beimen', routeIds: ['G'], x: 847, y: 869 },
   { id: 'g-zhongshan', code: 'G14', nameZh: '中山', nameEn: 'Zhongshan', routeIds: ['R', 'G'], x: 847, y: 818 },
   { id: 'g-songjiang-nanjing', code: 'G15', nameZh: '松江南京', nameEn: 'Songjiang Nanjing', routeIds: ['G', 'O'], x: 1004, y: 661 },
-  { id: 'g-nanjing-fuxing', code: 'G16', nameZh: '南京復興', nameEn: 'Nanjing Fuxing', routeIds: ['G', 'BR', 'O'], x: 1116, y: 549 },
+  { id: 'g-nanjing-fuxing', code: 'G16', nameZh: '南京復興', nameEn: 'Nanjing Fuxing', routeIds: ['G', 'BR'], x: 1116, y: 549 },
   { id: 'g-taipei-arena', code: 'G17', nameZh: '台北小巨蛋', nameEn: 'Taipei Arena', routeIds: ['G'], x: 1227, y: 438 },
   { id: 'g-nanjing-sanmin', code: 'G18', nameZh: '南京三民', nameEn: 'Nanjing Sanmin', routeIds: ['G'], x: 1311, y: 354 },
   { id: 'g-songshan', code: 'G19', nameZh: '松山', nameEn: 'Songshan', routeIds: ['G'], x: 1395, y: 270, terminal: true },
@@ -91,12 +93,11 @@ export const STATIONS: Station[] = [
   { id: 'o-guting', code: 'O05', nameZh: '古亭', nameEn: 'Guting', routeIds: ['G', 'O'], x: 923, y: 1086 },
   { id: 'o-dongmen', code: 'O06', nameZh: '東門', nameEn: 'Dongmen', routeIds: ['R', 'O'], x: 1004, y: 970 },
   { id: 'o-zhongxiao-xinsheng', code: 'O07', nameZh: '忠孝新生', nameEn: 'Zhongxiao Xinsheng', routeIds: ['BL', 'O'], x: 1075, y: 818 },
-  { id: 'o-nanjing-fuxing', code: 'O08', nameZh: '南京復興', nameEn: 'Nanjing Fuxing', routeIds: ['O', 'G', 'BR'], x: 1116, y: 549 },
-  { id: 'o-songjiang-nanjing', code: 'O09', nameZh: '松江南京', nameEn: 'Songjiang Nanjing', routeIds: ['G', 'O'], x: 1004, y: 661 },
-  { id: 'o-xingtian', code: 'O10', nameZh: '行天宮', nameEn: 'Xingtian Temple', routeIds: ['O'], x: 866, y: 661 },
-  { id: 'o-zhongshan-guoxiao', code: 'O11', nameZh: '中山國小', nameEn: 'Zhongshan Elementary School', routeIds: ['O'], x: 773, y: 780 },
-  { id: 'o-minquanw', code: 'O12', nameZh: '民權西路', nameEn: 'Minquan W. Rd.', routeIds: ['R', 'O'], x: 675, y: 818 },
-  { id: 'o-daqiaotou', code: 'O13', nameZh: '大橋頭', nameEn: 'Daqiaotou', routeIds: ['O'], x: 517, y: 660 },
+  { id: 'o-songjiang-nanjing', code: 'O08', nameZh: '松江南京', nameEn: 'Songjiang Nanjing', routeIds: ['G', 'O'], x: 1004, y: 661 },
+  { id: 'o-xingtian', code: 'O09', nameZh: '行天宮', nameEn: 'Xingtian Temple', routeIds: ['O'], x: 866, y: 661 },
+  { id: 'o-zhongshan-guoxiao', code: 'O10', nameZh: '中山國小', nameEn: 'Zhongshan Elementary School', routeIds: ['O'], x: 773, y: 780 },
+  { id: 'o-minquanw', code: 'O11', nameZh: '民權西路', nameEn: 'Minquan W. Rd.', routeIds: ['R', 'O'], x: 675, y: 818 },
+  { id: 'o-daqiaotou', code: 'O12', nameZh: '大橋頭', nameEn: 'Daqiaotou', routeIds: ['O'], x: 545, y: 688 },
   // 蘆洲支線
   { id: 'o-sanchong-guoxiao', code: 'O50', nameZh: '三重國小', nameEn: 'Sanchong Elementary School', routeIds: ['O'], x: 432, y: 575 },
   { id: 'o-sanhe-guozhong', code: 'O51', nameZh: '三和國中', nameEn: 'Sanhe Junior High School', routeIds: ['O'], x: 364, y: 507 },
@@ -104,13 +105,15 @@ export const STATIONS: Station[] = [
   { id: 'o-sanmin-gaozhong', code: 'O53', nameZh: '三民高中', nameEn: 'Sanmin Senior High School', routeIds: ['O'], x: 217, y: 441 },
   { id: 'o-luzhou', code: 'O54', nameZh: '蘆洲', nameEn: 'Luzhou', routeIds: ['O'], x: 148, y: 441, terminal: true },
   // 新莊支線
-  { id: 'o-sanchong', code: 'O60', nameZh: '三重', nameEn: 'Sanchong', routeIds: ['O'], x: 442, y: 735 },
-  { id: 'o-cailiao', code: 'O61', nameZh: '菜寮', nameEn: 'Cailiao', routeIds: ['O'], x: 369, y: 808 },
-  { id: 'o-taipei-qiao', code: 'O62', nameZh: '台北橋', nameEn: 'Taipei Bridge', routeIds: ['O'], x: 302, y: 875 },
-  { id: 'o-xinzhuang', code: 'O63', nameZh: '新莊', nameEn: 'Xinzhuang', routeIds: ['O'], x: 244, y: 933 },
-  { id: 'o-fuda', code: 'O64', nameZh: '輔大', nameEn: 'Fu Jen University', routeIds: ['O'], x: 186, y: 991 },
-  { id: 'o-danfeng', code: 'O65', nameZh: '丹鳳', nameEn: 'Danfeng', routeIds: ['O'], x: 128, y: 1049 },
-  { id: 'o-huilong', code: 'O66', nameZh: '迴龍', nameEn: 'Huilong', routeIds: ['O'], x: 70, y: 1107, terminal: true },
+  { id: 'o-taipei-qiao', code: 'O13', nameZh: '台北橋', nameEn: 'Taipei Bridge', routeIds: ['O'], x: 444, y: 789 },
+  { id: 'o-cailiao', code: 'O14', nameZh: '菜寮', nameEn: 'Cailiao', routeIds: ['O'], x: 389, y: 844 },
+  { id: 'o-sanchong', code: 'O15', nameZh: '三重', nameEn: 'Sanchong', routeIds: ['O', 'A'], x: 333, y: 900 },
+  { id: 'o-xianse', code: 'O16', nameZh: '先嗇宮', nameEn: 'Xianse Temple', routeIds: ['O'], x: 287, y: 946 },
+  { id: 'o-touqianzhuang', code: 'O17', nameZh: '頭前庄', nameEn: 'Touqianzhuang', routeIds: ['O', 'Y'], x: 240, y: 993 },
+  { id: 'o-xinzhuang', code: 'O18', nameZh: '新莊', nameEn: 'Xinzhuang', routeIds: ['O'], x: 194, y: 1039 },
+  { id: 'o-fuda', code: 'O19', nameZh: '輔大', nameEn: 'Fu Jen University', routeIds: ['O'], x: 118, y: 1039 },
+  { id: 'o-danfeng', code: 'O20', nameZh: '丹鳳', nameEn: 'Danfeng', routeIds: ['O'], x: 42, y: 1039 },
+  { id: 'o-huilong', code: 'O21', nameZh: '迴龍', nameEn: 'Huilong', routeIds: ['O'], x: -34, y: 1039, terminal: true },
 
   // ===== BR 文湖線（Brown） =====
   { id: 'br-dongwu', code: 'BR01', nameZh: '動物園', nameEn: 'Taipei Zoo', routeIds: ['BR'], x: 1025, y: 1511, terminal: true },
@@ -123,7 +126,7 @@ export const STATIONS: Station[] = [
   { id: 'br-kejidalu', code: 'BR08', nameZh: '科技大樓', nameEn: 'Technology Building', routeIds: ['BR'], x: 1151, y: 1114 },
   { id: 'br-daan', code: 'BR09', nameZh: '大安', nameEn: 'Daan', routeIds: ['R', 'BR'], x: 1151, y: 1028 },
   { id: 'br-zhongxiao-fuxing', code: 'BR10', nameZh: '忠孝復興', nameEn: 'Zhongxiao Fuxing', routeIds: ['BL', 'BR'], x: 1151, y: 818 },
-  { id: 'br-nanjing-fuxing', code: 'BR11', nameZh: '南京復興', nameEn: 'Nanjing Fuxing', routeIds: ['G', 'BR', 'O'], x: 1116, y: 549 },
+  { id: 'br-nanjing-fuxing', code: 'BR11', nameZh: '南京復興', nameEn: 'Nanjing Fuxing', routeIds: ['G', 'BR'], x: 1116, y: 549 },
   { id: 'br-zhongshan-guozhong', code: 'BR12', nameZh: '中山國中', nameEn: 'Zhongshan Junior High School', routeIds: ['BR'], x: 1185, y: 480 },
   { id: 'br-songshan-airport', code: 'BR13', nameZh: '松山機場', nameEn: 'Songshan Airport', routeIds: ['BR'], x: 1258, y: 407 },
   { id: 'br-dazhi', code: 'BR14', nameZh: '大直', nameEn: 'Dazhi', routeIds: ['BR'], x: 1358, y: 407 },
@@ -140,7 +143,7 @@ export const STATIONS: Station[] = [
 
   // ===== Y 環狀線（Yellow） =====
   { id: 'y-dapinglin', code: 'Y07', nameZh: '大坪林', nameEn: 'Dapinglin', routeIds: ['G', 'Y'], x: 704, y: 1481 },
-  { id: 'y-shisizhang', code: 'Y08', nameZh: '十四張', nameEn: 'Shisizhang', routeIds: ['Y'], x: 656, y: 1529 },
+  { id: 'y-shisizhang', code: 'Y08', nameZh: '十四張', nameEn: 'Shisizhang', routeIds: ['Y', 'K'], x: 656, y: 1529 },
   { id: 'y-xiulangqiao', code: 'Y09', nameZh: '秀朗橋', nameEn: 'Xiulang Bridge', routeIds: ['Y'], x: 587, y: 1512 },
   { id: 'y-jingping', code: 'Y10', nameZh: '景平', nameEn: 'Jingping', routeIds: ['Y'], x: 542, y: 1467 },
   { id: 'y-jingan', code: 'Y11', nameZh: '景安', nameEn: 'Jingan', routeIds: ['O', 'Y'], x: 680, y: 1329 },
@@ -149,10 +152,75 @@ export const STATIONS: Station[] = [
   { id: 'y-zhongyuan', code: 'Y14', nameZh: '中原', nameEn: 'Zhongyuan', routeIds: ['Y'], x: 635, y: 1219 },
   { id: 'y-banxin', code: 'Y15', nameZh: '板新', nameEn: 'Banxin', routeIds: ['Y'], x: 620, y: 1183 },
   { id: 'y-banqiao', code: 'Y16', nameZh: '板橋', nameEn: 'Banqiao', routeIds: ['BL', 'Y'], x: 558, y: 1183 },
-  { id: 'y-xinpu-minsheng', code: 'Y17', nameZh: '新埔民生', nameEn: 'Xinpu Minsheng', routeIds: ['Y'], x: 501, y: 1126 },
-  { id: 'y-touqianzhuang', code: 'Y18', nameZh: '頭前庄', nameEn: 'Touqianzhuang', routeIds: ['Y'], x: 439, y: 1064 },
-  { id: 'y-xingfu', code: 'Y19', nameZh: '幸福', nameEn: 'Xingfu', routeIds: ['Y'], x: 381, y: 1006 },
-  { id: 'y-xinbei-industrial', code: 'Y20', nameZh: '新北產業園區', nameEn: 'New Taipei Industrial Park', routeIds: ['Y'], x: 280, y: 830, terminal: true },
+  { id: 'y-xinpu-minsheng', code: 'Y17', nameZh: '新埔民生', nameEn: 'Xinpu Minsheng', routeIds: ['Y'], x: 430, y: 1183 },
+  { id: 'y-touqianzhuang', code: 'Y18', nameZh: '頭前庄', nameEn: 'Touqianzhuang', routeIds: ['O', 'Y'], x: 240, y: 993 },
+  { id: 'y-xingfu', code: 'Y19', nameZh: '幸福', nameEn: 'Xingfu', routeIds: ['Y'], x: 240, y: 946 },
+  { id: 'y-xinbei-industrial', code: 'Y20', nameZh: '新北產業園區', nameEn: 'New Taipei Industrial Park', routeIds: ['Y', 'A'], x: 240, y: 900, terminal: true },
+
+  // ===== A 桃園機場捷運（Airport MRT） =====
+  { id: 'a-taipei-main', code: 'A1', nameZh: '機捷台北車站', nameEn: 'Taipei Main Station (Airport MRT)', routeIds: ['A'], x: 760, y: 900, terminal: true },
+  { id: 'a-sanchong', code: 'A2', nameZh: '三重', nameEn: 'Sanchong', routeIds: ['O', 'A'], x: 333, y: 900 },
+  { id: 'a-xinbei-industrial', code: 'A3', nameZh: '新北產業園區', nameEn: 'New Taipei Industrial Park', routeIds: ['Y', 'A'], x: 240, y: 900 },
+  { id: 'a-xinzhuang-fuduxin', code: 'A4', nameZh: '新莊副都心', nameEn: 'Xinzhuang Fuduxin', routeIds: ['A'], x: 164, y: 900 },
+  { id: 'a-taishan', code: 'A5', nameZh: '泰山', nameEn: 'Taishan', routeIds: ['A'], x: 88, y: 900 },
+  { id: 'a-taishan-guihe', code: 'A6', nameZh: '泰山貴和', nameEn: 'Taishan Guihe', routeIds: ['A'], x: 12, y: 900 },
+  { id: 'a-ntsu', code: 'A7', nameZh: '體育大學', nameEn: 'National Taiwan Sport University', routeIds: ['A'], x: -64, y: 900 },
+  { id: 'a-chang-gung', code: 'A8', nameZh: '長庚醫院', nameEn: 'Chang Gung Memorial Hospital', routeIds: ['A'], x: -140, y: 900 },
+  { id: 'a-linkou', code: 'A9', nameZh: '林口', nameEn: 'Linkou', routeIds: ['A'], x: -216, y: 900 },
+  { id: 'a-shanbi', code: 'A10', nameZh: '山鼻', nameEn: 'Shanbi', routeIds: ['A'], x: -292, y: 900 },
+  { id: 'a-kengkou', code: 'A11', nameZh: '坑口', nameEn: 'Kengkou', routeIds: ['A'], x: -368, y: 900 },
+  { id: 'a-terminal1', code: 'A12', nameZh: '機場第一航廈', nameEn: 'Airport Terminal 1', routeIds: ['A'], x: -444, y: 900 },
+  { id: 'a-terminal2', code: 'A13', nameZh: '機場第二航廈', nameEn: 'Airport Terminal 2', routeIds: ['A'], x: -498, y: 954 },
+  { id: 'a-airport-hotel', code: 'A14a', nameZh: '機場旅館', nameEn: 'Airport Hotel', routeIds: ['A'], x: -498, y: 1018 },
+  { id: 'a-dayuan', code: 'A15', nameZh: '大園', nameEn: 'Dayuan', routeIds: ['A'], x: -498, y: 1082 },
+  { id: 'a-hengshan', code: 'A16', nameZh: '橫山', nameEn: 'Hengshan', routeIds: ['A'], x: -498, y: 1146 },
+  { id: 'a-linghang', code: 'A17', nameZh: '領航', nameEn: 'Linghang', routeIds: ['A'], x: -498, y: 1210 },
+  { id: 'a-taoyuan-hsr', code: 'A18', nameZh: '高鐵桃園站', nameEn: 'Taoyuan HSR Station', routeIds: ['A'], x: -498, y: 1274 },
+  { id: 'a-sports-park', code: 'A19', nameZh: '桃園體育園區', nameEn: 'Taoyuan Sports Park', routeIds: ['A'], x: -498, y: 1338 },
+  { id: 'a-xingnan', code: 'A20', nameZh: '興南', nameEn: 'Xingnan', routeIds: ['A'], x: -498, y: 1402 },
+  { id: 'a-huanbei', code: 'A21', nameZh: '環北', nameEn: 'Huanbei', routeIds: ['A'], x: -498, y: 1466 },
+  { id: 'a-laojie-river', code: 'A22', nameZh: '老街溪', nameEn: 'Laojie River', routeIds: ['A'], x: -498, y: 1530, terminal: true },
+
+  // ===== V 淡海輕軌（Danhai LRT，V28～V26 為藍海線） =====
+  { id: 'v-hongshulin', code: 'V01', nameZh: '紅樹林', nameEn: 'Hongshulin', routeIds: ['R', 'V'], x: 465, y: 123 },
+  { id: 'v-ganzhenlin', code: 'V02', nameZh: '竿蓁林', nameEn: 'Ganzhenlin', routeIds: ['V'], x: 525, y: 63 },
+  { id: 'v-danjin-denggong', code: 'V03', nameZh: '淡金鄧公', nameEn: 'Danjin Denggong', routeIds: ['V'], x: 585, y: 3 },
+  { id: 'v-tamkang', code: 'V04', nameZh: '淡江大學', nameEn: 'Tamkang University', routeIds: ['V'], x: 585, y: -57 },
+  { id: 'v-danjin-beixin', code: 'V05', nameZh: '淡金北新', nameEn: 'Danjin Beixin', routeIds: ['V'], x: 585, y: -117 },
+  { id: 'v-xinshi-1st', code: 'V06', nameZh: '新市一路', nameEn: 'Xinshi 1st Rd.', routeIds: ['V'], x: 531, y: -171 },
+  { id: 'v-tamsui-office', code: 'V07', nameZh: '淡水行政中心', nameEn: 'Tamsui District Office', routeIds: ['V'], x: 474, y: -228 },
+  { id: 'v-binhai-yishan', code: 'V08', nameZh: '濱海義山', nameEn: 'Binhai Yishan', routeIds: ['V'], x: 399, y: -228 },
+  { id: 'v-binhai-shalun', code: 'V09', nameZh: '濱海沙崙', nameEn: 'Binhai Shalun', routeIds: ['V'], x: 324, y: -228 },
+  { id: 'v-danhai-new-town', code: 'V10', nameZh: '淡海新市鎮', nameEn: 'Danhai New Town', routeIds: ['V'], x: 324, y: -288 },
+  { id: 'v-kanding', code: 'V11', nameZh: '崁頂', nameEn: 'Kanding', routeIds: ['V'], x: 324, y: -348, terminal: true },
+  { id: 'v-fishermans-wharf', code: 'V26', nameZh: '淡水漁人碼頭', nameEn: 'Tamsui Fisherman\'s Wharf', routeIds: ['V'], x: 270, y: -46, terminal: true },
+  { id: 'v-shalun', code: 'V27', nameZh: '沙崙', nameEn: 'Shalun', routeIds: ['V'], x: 270, y: -110 },
+  { id: 'v-tumt', code: 'V28', nameZh: '台北海洋大學', nameEn: 'Taipei University of Marine Technology', routeIds: ['V'], x: 270, y: -174 },
+
+  // ===== K 安坑輕軌（Ankeng LRT） =====
+  { id: 'k-shuangcheng', code: 'K01', nameZh: '雙城', nameEn: 'Shuangcheng', routeIds: ['K'], x: 600, y: 1949, terminal: true },
+  { id: 'k-rose-china-town', code: 'K02', nameZh: '玫瑰中國城', nameEn: 'Rose China Town', routeIds: ['K'], x: 600, y: 1897 },
+  { id: 'k-taipei-xiaocheng', code: 'K03', nameZh: '台北小城', nameEn: 'Taipei Xiaocheng', routeIds: ['K'], x: 600, y: 1845 },
+  { id: 'k-cardinal-tien', code: 'K04', nameZh: '耕莘安康院區', nameEn: 'Cardinal Tien Hospital An Kang Branch', routeIds: ['K'], x: 600, y: 1793 },
+  { id: 'k-jinwen', code: 'K05', nameZh: '景文科大', nameEn: 'Jinwen University of Science and Technology', routeIds: ['K'], x: 600, y: 1741 },
+  { id: 'k-ankang', code: 'K06', nameZh: '安康', nameEn: 'Ankang', routeIds: ['K'], x: 600, y: 1689 },
+  { id: 'k-sunshine-park', code: 'K07', nameZh: '陽光運動公園', nameEn: 'Sunshine Sports Park', routeIds: ['K'], x: 600, y: 1637 },
+  { id: 'k-xinhe', code: 'K08', nameZh: '新和國小', nameEn: 'Xinhe Elementary School', routeIds: ['K'], x: 600, y: 1585 },
+  { id: 'k-shisizhang', code: 'K09', nameZh: '十四張', nameEn: 'Shisizhang', routeIds: ['Y', 'K'], x: 656, y: 1529 },
+
+  // ===== LB 三鶯線（Sanying） =====
+  { id: 'lb-dingpu', code: 'LB01', nameZh: '頂埔', nameEn: 'Dingpu', routeIds: ['BL', 'LB'], x: 118, y: 1243 },
+  { id: 'lb-mazutian', code: 'LB02', nameZh: '媽祖田', nameEn: 'Mazutian', routeIds: ['LB'], x: 64, y: 1297 },
+  { id: 'lb-changshoushan', code: 'LB03', nameZh: '長壽山', nameEn: 'Changshoushan', routeIds: ['LB'], x: 10, y: 1351 },
+  { id: 'lb-hengxi', code: 'LB04', nameZh: '橫溪', nameEn: 'Hengxi', routeIds: ['LB'], x: -44, y: 1405 },
+  { id: 'lb-longpu', code: 'LB05', nameZh: '龍埔', nameEn: 'Longpu', routeIds: ['LB'], x: -120, y: 1405 },
+  { id: 'lb-sanxia', code: 'LB06', nameZh: '三峽', nameEn: 'Sanxia', routeIds: ['LB'], x: -196, y: 1405 },
+  { id: 'lb-ntpu', code: 'LB07', nameZh: '台北大學', nameEn: 'National Taipei University', routeIds: ['LB'], x: -272, y: 1405 },
+  { id: 'lb-yingge', code: 'LB08', nameZh: '鶯歌車站', nameEn: 'Yingge Station', routeIds: ['LB'], x: -326, y: 1459 },
+  { id: 'lb-ceramics', code: 'LB09', nameZh: '陶瓷老街', nameEn: 'Ceramics Old Street', routeIds: ['LB'], x: -326, y: 1519 },
+  { id: 'lb-guohua', code: 'LB10', nameZh: '國華', nameEn: 'Guohua', routeIds: ['LB'], x: -326, y: 1579 },
+  { id: 'lb-yongji-park', code: 'LB11', nameZh: '永吉公園', nameEn: 'Yongji Park', routeIds: ['LB'], x: -272, y: 1633 },
+  { id: 'lb-yingtao-fude', code: 'LB12', nameZh: '鶯桃福德', nameEn: 'Yingtao Fude', routeIds: ['LB'], x: -218, y: 1687, terminal: true },
 ];
 
 export const STATION_MAP: Map<string, Station> = new Map(

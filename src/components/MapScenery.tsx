@@ -7,13 +7,13 @@ import { PixelSprite, type SpriteName } from './PixelSprite';
 import { ROUTE_SAMPLES, STATION_LABELS, countInside, overlapArea, type Box } from '../utils/labelLayout';
 import { dist, lerpPoint, toPathD, type Point } from '../utils/routeGeometry';
 
-const ISLAND: Box = { x0: -80, y0: -40, x1: 1993, y1: 1674 };
-const TILE = 76;
+const ISLAND: Box = { x0: -680, y0: -440, x1: 1993, y1: 2040 };
+const TILE = 84;
 
 /** 淡水河 → 大漢溪（示意） */
 const RIVER: Point[] = [
-  [408, -60], [408, 330], [325, 413], [325, 441], [480, 640], [480, 770], [610, 900], [610, 960],
-  [390, 1130], [240, 1180], [-100, 1180],
+  [-700, 30], [390, 30], [408, 48], [408, 330], [325, 413], [325, 441], [480, 640], [480, 770], [610, 900], [610, 960],
+  [390, 1130], [240, 1180], [-700, 1180],
 ].map(([x, y]) => ({ x, y }));
 
 const RIVER_SAMPLES = RIVER.slice(1).flatMap((b, i) => {

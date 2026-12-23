@@ -4,7 +4,7 @@ import { ROUTE_SAMPLES, STATION_LABELS, UNIQUE_STATIONS, countInside, overlapAre
 describe('labelLayout', () => {
   it('同座標的轉乘站只留一筆標籤', () => {
     const names = STATION_LABELS.zh.map((l) => l.text);
-    expect(names.filter((n) => n === '台北車站')).toHaveLength(1);
+    expect(names.filter((n) => n === '西門')).toHaveLength(1);
     expect(STATION_LABELS.zh).toHaveLength(UNIQUE_STATIONS.length);
   });
 
