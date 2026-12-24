@@ -10,8 +10,6 @@
 // 設定後本元件會自動載入 adsbygoogle.js 並輸出 <ins class="adsbygoogle">。
 // ---------------------------------------------------------------------------
 import { useEffect, useRef } from 'react';
-import { useMetroStore } from '../store/MetroStore';
-import { dictionaries } from '../i18n/translations';
 
 export interface AdsConfig {
   enabled: boolean;
@@ -67,9 +65,6 @@ interface AdSlotProps {
 }
 
 export function AdSlot({ slotKey, variant }: AdSlotProps) {
-  const { language } = useMetroStore();
-  const t = dictionaries[language];
-
   const cfg = getAdsConfig();
   const slotId = cfg.slotFor(slotKey);
   const live = cfg.enabled && cfg.client.trim().length > 0 && slotId.trim().length > 0;
@@ -109,34 +104,18 @@ export function AdSlot({ slotKey, variant }: AdSlotProps) {
     };
   }, [live, cfg.client, slotId]);
 
-  if (live) {
-    return (
-      <div ref={containerRef} className={`mq-ad mq-ad--live mq-ad--${variant}`}>
-        <ins
-          className="adsbygoogle"
-          data-ad-client={cfg.client}
-          data-ad-slot={slotId}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
-      </div>
-    );
-  }
+  // 未啟用時不佔版面：空的廣告框對使用者沒有用，也會影響 AdSense 審查
+  if (!live) return null;
 
   return (
-    <div ref={containerRef} className={`mq-ad mq-ad--${variant}`} role="complementary" aria-label={t.adLabel}>
-      <span className="mq-ad__badge">
-        <span className="mq-ad__dot" aria-hidden="true" />
-        {t.adLabel}
-      </span>
-      <span className="mq-ad__text">{t.adReserved}</span>
-      <span className="mq-ad__dim">
-        {variant === 'rectangle' ? '300 × 250 RECT' : 'RESPONSIVE BANNER'}
-      </span>
-      <span className="mq-ad__corner mq-ad__corner--tl" aria-hidden="true" />
-      <span className="mq-ad__corner mq-ad__corner--tr" aria-hidden="true" />
-      <span className="mq-ad__corner mq-ad__corner--bl" aria-hidden="true" />
-      <span className="mq-ad__corner mq-ad__corner--br" aria-hidden="true" />
+    <div ref={containerRef} className={`mq-ad mq-ad--live mq-ad--${variant}`}>
+      <ins
+        className="adsbygoogle"
+        data-ad-client={cfg.client}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </div>
   );
 }

@@ -77,8 +77,6 @@ export interface Dictionary {
   updatedAgo: string;
   coords: string;
   totalTrains: string;
-  adLabel: string;
-  adReserved: string;
   legend: string;
   legendRoutes: string;
   legendStation: string;
@@ -166,8 +164,6 @@ const zh: Dictionary = {
   updatedAgo: '更新於',
   coords: '座標',
   totalTrains: '總列車數',
-  adLabel: 'AD · 廣告',
-  adReserved: 'GOOGLE ADSENSE 廣告位置保留中',
   legend: 'LEGEND',
   legendRoutes: 'ROUTES',
   legendStation: '點擊站名查看到站資訊',
@@ -255,8 +251,6 @@ const en: Dictionary = {
   updatedAgo: 'UPDATED',
   coords: 'COORD',
   totalTrains: 'TOTAL TRAINS',
-  adLabel: 'AD',
-  adReserved: 'SPACE RESERVED FOR GOOGLE ADSENSE',
   legend: 'LEGEND',
   legendRoutes: 'ROUTES',
   legendStation: 'CLICK A STATION NAME FOR ARRIVALS',

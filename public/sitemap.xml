@@ -2,8 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://wahaha232.github.io/MRTTRACKER/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://wahaha232.github.io/MRTTRACKER/guide.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://wahaha232.github.io/MRTTRACKER/lines.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://wahaha232.github.io/MRTTRACKER/about.html</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://wahaha232.github.io/MRTTRACKER/privacy.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>

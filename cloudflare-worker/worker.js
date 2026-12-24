@@ -36,16 +36,18 @@ const TDX_LIVEBOARD_URL =
 // 向 TDX 發出一次請求，避免多人同時瀏覽網站時打爆 TDX 的用量額度。
 const CACHE_TTL_SECONDS = 12;
 
-// Access token 快取在記憶體中（同一個 Worker isolate 生命週期內有效）。
+// 換 token 偶爾會收到 520，所以要盡量少換：先看記憶體，再看同機房共用的快取。
+// 這兩個 key 只在 caches.default 內使用，外部請求一律先經過這支 Worker，讀不到。
+const TOKEN_KEY = 'https://cache.internal/tdx-token';
+const LAST_GOOD_KEY = 'https://cache.internal/last-good-board';
+/** TDX 失敗時，最多沿用這麼久以前的看板（前端會依 SrcUpdateTime 扣掉經過時間） */
+const LAST_GOOD_SECONDS = 300;
+
 let cachedToken = null;
 let cachedTokenExpiry = 0;
 
-async function getAccessToken(env) {
-  const now = Date.now();
-  if (cachedToken && now < cachedTokenExpiry) {
-    return cachedToken;
-  }
-  const res = await fetch(TDX_TOKEN_URL, {
+function requestToken(env) {
+  return fetch(TDX_TOKEN_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -54,15 +56,42 @@ async function getAccessToken(env) {
       client_secret: env.TDX_CLIENT_SECRET,
     }),
   });
+}
+
+async function getAccessToken(env, cache) {
+  if (cachedToken && Date.now() < cachedTokenExpiry) return cachedToken;
+
+  const shared = await cache.match(TOKEN_KEY);
+  if (shared) return shared.text();
+
+  let res = await requestToken(env);
+  if (res.status >= 500) res = await requestToken(env); // 重試一次
   if (!res.ok) {
     throw new Error(`TDX token request failed: ${res.status}`);
   }
   const data = await res.json();
   cachedToken = data.access_token;
   // 官方 token 效期通常是 24 小時；提早 60 秒視為過期，避免邊界問題。
-  const expiresInMs = (Number(data.expires_in) || 24 * 60 * 60) * 1000;
-  cachedTokenExpiry = now + Math.max(60_000, expiresInMs - 60_000);
+  const ttl = Math.max(60, (Number(data.expires_in) || 24 * 60 * 60) - 60);
+  cachedTokenExpiry = Date.now() + ttl * 1000;
+  await cache.put(TOKEN_KEY, new Response(cachedToken, { headers: { 'cache-control': `max-age=${ttl}` } }));
   return cachedToken;
+}
+
+async function fetchBoard(env, cache) {
+  const request = async () =>
+    fetch(TDX_LIVEBOARD_URL, {
+      headers: { Authorization: `Bearer ${await getAccessToken(env, cache)}`, 'Accept-Encoding': 'gzip' },
+    });
+  let res = await request();
+  if (res.status === 401) {
+    // token 提前失效：清掉後重換一次
+    cachedToken = null;
+    await cache.delete(TOKEN_KEY);
+    res = await request();
+  }
+  if (!res.ok) throw new Error(`TDX responded ${res.status}`);
+  return res.text();
 }
 
 function withCors(headers) {
@@ -90,33 +119,27 @@ export default {
       return new Response(cached.body, { status: cached.status, headers: withCors(cached.headers) });
     }
 
-    try {
-      const token = await getAccessToken(env);
-      const tdxRes = await fetch(TDX_LIVEBOARD_URL, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Accept-Encoding': 'gzip',
-        },
-      });
-      if (!tdxRes.ok) {
-        return new Response(JSON.stringify({ error: `TDX responded ${tdxRes.status}` }), {
-          status: 502,
-          headers: withCors({ 'content-type': 'application/json' }),
-        });
-      }
-      const body = await tdxRes.text();
-      const response = new Response(body, {
+    const reply = (body, seconds) =>
+      new Response(body, {
         status: 200,
-        headers: {
-          'content-type': 'application/json',
-          'cache-control': `public, max-age=${CACHE_TTL_SECONDS}`,
-        },
+        headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${seconds}` },
       });
-      ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    try {
+      const body = await fetchBoard(env, cache);
+      ctx.waitUntil(cache.put(cacheKey, reply(body, CACHE_TTL_SECONDS)));
+      ctx.waitUntil(cache.put(LAST_GOOD_KEY, reply(body, LAST_GOOD_SECONDS)));
+      const response = reply(body, CACHE_TTL_SECONDS);
       return new Response(response.body, { status: 200, headers: withCors(response.headers) });
     } catch (err) {
+      const lastGood = await cache.match(LAST_GOOD_KEY);
+      if (lastGood) {
+        return new Response(lastGood.body, {
+          status: 200,
+          headers: withCors({ 'content-type': 'application/json', 'cache-control': 'no-store' }),
+        });
+      }
       return new Response(JSON.stringify({ error: String(err && err.message ? err.message : err) }), {
-        status: 500,
+        status: 502,
         headers: withCors({ 'content-type': 'application/json' }),
       });
     }

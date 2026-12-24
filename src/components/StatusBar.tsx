@@ -5,6 +5,14 @@ import { useMetroStore } from '../store/MetroStore';
 import { dictionaries } from '../i18n/translations';
 import { formatClock, formatCountdown } from '../utils/time';
 
+/** 靜態說明頁（src/pages/staticPages.ts，內容為中文） */
+const PAGES = [
+  ['guide.html', '使用說明', 'Guide'],
+  ['lines.html', '路線介紹', 'Lines'],
+  ['about.html', '關於本站', 'About'],
+  ['privacy.html', '隱私權', 'Privacy'],
+];
+
 export function StatusBar() {
   const {
     language,
@@ -54,6 +62,14 @@ export function StatusBar() {
       <span className="mq-statusbar__stat">
         {t.nextUpdate} {formatCountdown(nextUpdateIn)}
       </span>
+
+      <nav className="mq-statusbar__nav" aria-label={language === 'zh' ? '網站說明' : 'Site pages'}>
+        {PAGES.map(([file, zh, en]) => (
+          <a key={file} href={import.meta.env.BASE_URL + file} hrefLang="zh-TW">
+            {language === 'zh' ? zh : en}
+          </a>
+        ))}
+      </nav>
 
       <div className="mq-statusbar__right">
         <a

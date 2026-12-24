@@ -454,6 +454,17 @@
   gap: 10px;
 }
 
+.mq-statusbar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.mq-statusbar__nav a {
+  color: var(--mq-yellow);
+  font-size: 13px;
+}
+
 /* ---------- 左側 Route Panel ---------- */
 .mq-route-item {
   display: flex;
@@ -935,56 +946,6 @@
 .mq-ad--live.mq-ad--banner {
   max-height: 120px;
 }
-
-.mq-ad__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--mq-font-en);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--mq-text);
-  background: var(--mq-yellow);
-  border: 2px solid var(--mq-border-dark);
-  padding: 4px 8px;
-}
-
-.mq-ad__dot {
-  width: 7px;
-  height: 7px;
-  background: var(--mq-accent);
-  animation: mq-blink 1.4s steps(2) infinite;
-}
-
-.mq-ad__text {
-  font-family: var(--mq-font-en);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: var(--mq-text-dim);
-  line-height: 1.7;
-}
-
-.mq-ad__dim {
-  font-family: var(--mq-font-en);
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--mq-text-dim);
-}
-
-.mq-ad__corner {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-color: var(--mq-border);
-  border-style: solid;
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-.mq-ad__corner--tl { top: -1px; left: -1px; border-width: 3px 0 0 3px; }
-.mq-ad__corner--tr { top: -1px; right: -1px; border-width: 3px 3px 0 0; }
-.mq-ad__corner--bl { bottom: -1px; left: -1px; border-width: 0 0 3px 3px; }
-.mq-ad__corner--br { bottom: -1px; right: -1px; border-width: 0 3px 3px 0; }
 
 /* ---------- Mobile Bottom Sheet ---------- */
 .mq-bottom-sheet {

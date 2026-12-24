@@ -88,7 +88,7 @@ LiveBoard 資料，並用短秒數快取避免多人同時瀏覽時打爆 TDX �
 
 專案已內建廣告位架構（`.env.example` 有說明）：
 
-- `VITE_ADS_ENABLED=false`（預設）時顯示「AD · 廣告位置保留」占位方塊，不載入任何廣告。
+- `VITE_ADS_ENABLED=false`（預設）時不顯示廣告位，也不載入任何廣告。
 - 想正式投放：在 Google AdSense 後台建立廣告單元，取得 `VITE_ADS_CLIENT` 與各
   slot id，設為 `VITE_ADS_ENABLED=true` 後重新 build。
 
@@ -103,6 +103,7 @@ LiveBoard 資料，並用短秒數快取避免多人同時瀏覽時打爆 TDX �
 │   ├── components/      頭部 / 地圖 / 路線 / 列車 / 車站彈窗 / 廣告等 UI 元件
 │   ├── data/            路線、車站（含座標）、行車時間資料
 │   ├── i18n/            繁中 / 英文翻譯字典
+│   ├── pages/           靜態說明頁（build 時輸出 guide / lines / about / privacy.html）
 │   ├── services/        Metro API 客戶端、資料轉接器
 │   ├── store/           中央 Metro Store（Context + rAF 統一更新）
 │   ├── styles/          pixel / metro / CRT 樣式表
